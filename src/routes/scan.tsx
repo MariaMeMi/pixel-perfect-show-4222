@@ -50,6 +50,7 @@ function ScanPage() {
   const [scan, setScan] = useState<ProductScan>();
   const [showAll, setShowAll] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
+  const [guestLimit, setGuestLimit] = useState(false);
 
   useEffect(() => {
     try {
@@ -59,7 +60,7 @@ function ScanPage() {
   }, []);
 
   async function run(payload: { image?: string; text?: string }) {
-    setBusy(true); setError(""); setScan(undefined); setShowAll(false);
+    setBusy(true); setError(""); setGuestLimit(false); setScan(undefined); setShowAll(false);
     track("product_scan_started", "onboarding");
     try {
       const r = await fetch("/api/scan-product", {
@@ -67,7 +68,14 @@ function ScanPage() {
         headers: await aiHeaders(),
         body: JSON.stringify({ ...payload, lang }),
       });
-      if (r.status === 429) { setError("You've reached today's scan limit. Please try again tomorrow."); return; }
+      if (r.status === 429) {
+        const info = (await r.json().catch(() => ({}))) as { guest?: boolean };
+        setGuestLimit(Boolean(info.guest));
+        setError(info.guest
+          ? "You've used your free scan for this month. Create a free account to scan up to 3 products a day."
+          : "You've reached today's scan limit. Please try again tomorrow.");
+        return;
+      }
       if (!r.ok) { setError("We couldn't check this product right now. Please try again."); return; }
       const data = (await r.json()) as ProductScan;
       if (!data.readable) { setError("We couldn't read an ingredient list. Try a sharper, closer photo of the ingredients, or paste them below."); return; }
@@ -124,6 +132,7 @@ function ScanPage() {
         )}
 
         {error && <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">{error}</p>}
+        {guestLimit && <Link to="/welcome" className={`${pill} gradient-rose text-primary-foreground shadow-[var(--shadow-lift)]`}>Create a free account</Link>}
       </div>
 
       {scan && (
