@@ -27,18 +27,23 @@ async function resolveCustomer(stripe: ReturnType<typeof createStripeClient>, us
 }
 
 /** Promo code shown in the "Do you have a promo code?" field at checkout. */
-const PROMO = { code: "ROSEA", couponId: "rosea_promo_100_once", percentOff: 100, duration: "once" as const };
+const PROMOS = [
+  { code: "ROSEA", couponId: "rosea_promo_100_once", percentOff: 100, duration: "once" as const },
+  { code: "ROSACEA", couponId: "rosacea_promo_50_once", percentOff: 50, duration: "once" as const },
+];
 
-/** Idempotently makes sure the ROSEA coupon + promotion code exist in this Stripe environment. */
+/** Idempotently makes sure the supported coupons + promotion codes exist in this Stripe environment. */
 async function ensurePromoCode(stripe: ReturnType<typeof createStripeClient>) {
+  for (const PROMO of PROMOS) {
   try {
     const existing = await stripe.promotionCodes.list({ code: PROMO.code, active: true, limit: 1 });
-    if (existing.data[0]) return;
+    if (existing.data[0]) continue;
     try { await stripe.coupons.retrieve(PROMO.couponId); }
     catch { await stripe.coupons.create({ id: PROMO.couponId, percent_off: PROMO.percentOff, duration: PROMO.duration, name: PROMO.code }); }
     await stripe.promotionCodes.create({ code: PROMO.code, promotion: { type: "coupon", coupon: PROMO.couponId } });
   } catch (e) {
     console.error("ensurePromoCode failed", e);
+  }
   }
 }
 
@@ -55,7 +60,8 @@ export const createProCheckout = createServerFn({ method: "POST" })
     try {
       const { data: active } = await context.supabase.rpc("has_active_pro", { _user_id: context.userId, _env: data.environment });
       if (active) return { alreadyPro: true };
-      const info = priceInfo(data.priceId)!;
+      const info = priceInfo(data.priceId);
+      if (!info) return { error: "Invalid price" };
       const email = (context.claims as { email?: string }).email;
       const stripe = createStripeClient(data.environment);
       const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
