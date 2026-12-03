@@ -8,7 +8,7 @@ export const AI_LIMITS = {
 
 // Stricter caps for callers without an account; features not listed here use AI_LIMITS for everyone.
 export const GUEST_AI_LIMITS: Partial<Record<keyof typeof AI_LIMITS, readonly { max: number; seconds: number }[]>> = {
-  scan: [{ max: 1, seconds: 2_592_000 }],
+  scan: [{ max: 5, seconds: 2_592_000 }],
 };
 
 // Owner test accounts skip the caps so product testing is never blocked.

@@ -72,7 +72,7 @@ function ScanPage() {
         const info = (await r.json().catch(() => ({}))) as { guest?: boolean };
         setGuestLimit(Boolean(info.guest));
         setError(info.guest
-          ? "You've used your free scan for this month. Create a free account to scan up to 3 products a day."
+          ? "You've used your 5 free scans for this month. Create a free account to scan up to 3 products a day."
           : "You've reached today's scan limit. Please try again tomorrow.");
         return;
       }

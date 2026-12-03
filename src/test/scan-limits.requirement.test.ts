@@ -58,25 +58,27 @@ async function scan(who: "visitor" | "member") {
   return res.status;
 }
 
-describe("Product scans are limited to 3 a day with an account and 1 a month without", () => {
+describe("Product scans are limited to 3 a day with an account and 5 a month without", () => {
   beforeEach(() => {
     windows.clear();
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-03T10:00:00Z"));
   });
 
-  it("A visitor without an account can scan one product", async () => {
-    expect(await scan("visitor")).toBe(200);
+  it("A visitor without an account can scan five products in one month", async () => {
+    const results: number[] = [];
+    for (let i = 0; i < 5; i++) results.push(await scan("visitor"));
+    expect(results).toEqual([200, 200, 200, 200, 200]);
   });
 
-  it("A visitor without an account is refused a second scan the next day", async () => {
-    await scan("visitor");
+  it("A visitor without an account is refused a sixth scan later in the same month", async () => {
+    for (let i = 0; i < 5; i++) await scan("visitor");
     vi.setSystemTime(Date.now() + DAY);
     expect(await scan("visitor")).toBe(429);
   });
 
   it("A visitor without an account can scan again after a month", async () => {
-    await scan("visitor");
+    for (let i = 0; i < 5; i++) await scan("visitor");
     vi.setSystemTime(Date.now() + 31 * DAY);
     expect(await scan("visitor")).toBe(200);
   });
