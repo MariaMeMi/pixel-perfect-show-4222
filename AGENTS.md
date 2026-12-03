@@ -34,4 +34,4 @@
 - Skin-check photos are stored server-side only with explicit per-check consent (private skin-check-photos bucket, server-only skin_photos table); guests delete via a hashed device key, owner review checks verified user id server-side, because photos are sensitive data.
 - Marketing site lives at /site and /our-story (outside the app shell) with its own site-* color tokens; CTAs link to the app domain so the site can move to its own domain later.
 - New AI calls use @lovable.dev/ai-gateway (types in src/generated/ai-gateway, regenerate with `bunx ai-gateway generate`); older endpoints still call the gateway with fetch and are left as they are.
-- Product ingredient scan (/scan, guest-accessible, no app navigation) never stores the label photo; flagged counts are derived server-side from the returned ingredient list (src/lib/scan/types.ts), not from a model-reported number.
+- Product ingredient scan (/scan, guest-accessible; app navigation shows only after onboarding is completed) never stores the label photo; flagged counts are derived server-side from the returned ingredient list (src/lib/scan/types.ts), not from a model-reported number.

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Flame, Sparkles, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, Flame, Sparkles, TrendingDown, TrendingUp, Users, ScanLine } from "lucide-react";
 import heroImg from "@/assets/hero-skin.jpg";
 import { Chip } from "@/components/Chip";
 import { useI18n } from "@/lib/i18n";
@@ -158,6 +158,21 @@ function HomePage() {
           </div>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full gradient-rose text-primary-foreground">
             <ArrowRight className="h-5 w-5" strokeWidth={1.7} />
+          </span>
+        </div>
+      </Link>
+
+      <Link to="/scan" className="surface block p-5 active:scale-[0.99] transition-transform">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="eyebrow">Ingredient check</p>
+            <p className="mt-1 font-display text-xl text-foreground">Scan a product</p>
+            <p className="mt-1 text-sm leading-relaxed text-secondary-foreground">
+              See which ingredients may irritate sensitive skin and rosacea.
+            </p>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+            <ScanLine className="h-5 w-5" strokeWidth={1.7} />
           </span>
         </div>
       </Link>

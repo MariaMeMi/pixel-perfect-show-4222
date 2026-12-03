@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { RosieChat } from "@/components/RosieChat";
+import { ONBOARDING_KEY } from "@/lib/onboarding/flow";
 
 const tabs = [
   { to: "/", icon: Home, key: "nav.home" },
@@ -21,7 +22,15 @@ const tabs = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isOnboarding = pathname === "/onboarding" || pathname === "/welcome" || pathname === "/scan";
+  // The product scan is open to guests before onboarding (no navigation) and is a normal in-app screen afterwards.
+  const [onboarded, setOnboarded] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ONBOARDING_KEY);
+      setOnboarded(Boolean(raw && (JSON.parse(raw) as { completedAt?: string }).completedAt));
+    } catch { /* stays false */ }
+  }, [pathname]);
+  const isOnboarding = pathname === "/onboarding" || pathname === "/welcome" || (pathname === "/scan" && !onboarded);
 
   // Navigation is hidden during onboarding/welcome — offer signed-in users a way out.
   const [hasSession, setHasSession] = useState(false);
