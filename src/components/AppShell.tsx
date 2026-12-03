@@ -21,7 +21,7 @@ const tabs = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isOnboarding = pathname === "/onboarding" || pathname === "/welcome";
+  const isOnboarding = pathname === "/onboarding" || pathname === "/welcome" || pathname === "/scan";
 
   // Navigation is hidden during onboarding/welcome — offer signed-in users a way out.
   const [hasSession, setHasSession] = useState(false);

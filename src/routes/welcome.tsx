@@ -9,7 +9,7 @@ import { track } from "@/lib/experiment";
 import { ONBOARDING_KEY } from "@/lib/onboarding/flow";
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
-import { Flower2, Stethoscope } from 'lucide-react';
+import { Flower2, ScanLine, Stethoscope } from 'lucide-react';
 import { dashboardDestination } from '@/lib/clinician/navigation';
 
 export const Route = createFileRoute("/welcome")({
@@ -126,6 +126,7 @@ function WelcomePage() {
           <button type="button" disabled={!!busy} onClick={() => { track("onboarding_started", "onboarding", "guest"); void navigate({ to: "/onboarding", replace: true }); }} className="flex w-full items-center justify-center gap-2 rounded-full gradient-rose py-4 text-base font-semibold text-primary-foreground shadow-[var(--shadow-lift)] disabled:opacity-60">Continue without signing up</button>
           <h2 className="pt-2 text-center text-xl">How would you like to use Rose AI?</h2>
           <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-md p-4 text-left" onClick={() => setSkinSelected(true)}><Flower2/><span><span className="block font-semibold">For my skin</span><span className="block text-xs font-medium text-muted-foreground">Track your skin changes and progress.</span></span></Button>
+          <Button asChild variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-md p-4 text-left"><Link to="/scan"><ScanLine/><span><span className="block font-semibold">Scan a product</span><span className="block text-xs font-medium text-muted-foreground">See which ingredients may irritate sensitive skin and rosacea.</span></span></Link></Button>
           <Button asChild variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-md p-4 text-left"><Link to="/clinician/onboarding"><Stethoscope/><span><span className="block font-semibold">I'm a clinician</span><span className="block text-xs font-medium text-muted-foreground">Manage patient photos and track treatment progress.</span></span></Link></Button>
           <Button variant="link" className="w-full" onClick={() => setMode('signin')}>I already have an account</Button>
         </div> : mode === "choose" && <div className="space-y-2.5">
@@ -134,6 +135,7 @@ function WelcomePage() {
           <button type="button" disabled={!!busy} onClick={() => social("apple")} className={btn}>{busy === "apple" ? <Loader2 className="h-4 w-4 animate-spin" /> : <span></span>} Continue with Apple</button>
           <button type="button" disabled={!!busy} onClick={() => setMode("signup")} className={btn}><Mail className="h-4 w-4" /> Sign up with email</button>
           <button type="button" disabled={!!busy} onClick={() => setMode("signin")} className="w-full pt-1 text-sm font-medium text-primary underline underline-offset-2">I already have an account</button>
+          {!search.clinician && <Link to="/scan" className="flex w-full items-center justify-center gap-2 pt-2 text-sm font-semibold text-foreground"><ScanLine className="h-4 w-4" /> Scan a product</Link>}
         </div>}
 
         {mode === "signup" && <form onSubmit={withEmail} className="space-y-3">

@@ -2,6 +2,7 @@
 export const AI_LIMITS = {
   rosacea: [{ max: 3, seconds: 86_400 }, { max: 40, seconds: 2_592_000 }],
   botox: [{ max: 3, seconds: 86_400 }, { max: 40, seconds: 2_592_000 }],
+  scan: [{ max: 5, seconds: 86_400 }, { max: 40, seconds: 2_592_000 }],
   rosie: [{ max: 30, seconds: 86_400 }, { max: 300, seconds: 2_592_000 }],
 } as const;
 

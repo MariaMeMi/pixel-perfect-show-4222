@@ -5,6 +5,8 @@ const experience = z.enum(["redness", "botox_information", "skin_journey", "onbo
 const refCode = z.string().regex(/^[A-Za-z0-9]{6,16}$/);
 
 export const EVENTS = [
+  "product_scan_started",
+  "product_scan_completed",
   "analysis_started",
   "analysis_completed",
   "email_gate_viewed",
