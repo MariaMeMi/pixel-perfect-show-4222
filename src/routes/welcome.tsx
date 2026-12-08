@@ -1,3 +1,4 @@
+import { isReservedEmail, RESERVED_EMAIL_MESSAGE } from "@/lib/email-rules";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
@@ -99,6 +100,7 @@ function WelcomePage() {
       await continueSignedIn();
       return;
     }
+    if (isReservedEmail(p.data.email)) { setBusy(undefined); return setError(RESERVED_EMAIL_MESSAGE); }
     const { data, error } = await supabase.auth.signUp({ email: p.data.email, password: p.data.password, options: { emailRedirectTo: `${window.location.origin}/welcome${search.clinician ? '?clinician=true' : ''}` } });
     setBusy(undefined);
     if (error) return setError(error.message);

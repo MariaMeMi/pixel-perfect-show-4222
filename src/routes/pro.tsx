@@ -1,3 +1,4 @@
+import { isReservedEmail, RESERVED_EMAIL_MESSAGE } from "@/lib/email-rules";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -163,6 +164,7 @@ function SignIn({ plan, back }: { plan: string; back?: Search["back"] | undefine
       setBusy(undefined);
       if (error) setError(error.message);
     } else {
+      if (isReservedEmail(p.data.email)) { setBusy(undefined); return setError(RESERVED_EMAIL_MESSAGE); }
       const { data, error } = await supabase.auth.signUp({ ...p.data, options: { emailRedirectTo: here() } });
       setBusy(undefined);
       if (error) return setError(error.message);

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isReservedEmail } from "@/lib/email-rules";
 
 const experience = z.enum(["redness", "botox_information", "skin_journey", "onboarding", "routine"]);
 const refCode = z.string().regex(/^[A-Za-z0-9]{6,16}$/);
@@ -113,7 +114,7 @@ export const submitEmail = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
-        email: z.string().trim().toLowerCase().email().max(255),
+        email: z.string().trim().toLowerCase().email().max(255).refine((e) => !isReservedEmail(e), "reserved"),
         experience: z.enum(["redness", "botox_information", "routine"]),
         referredBy: refCode.optional(),
         lang: z.enum(["en", "de"]).optional(),

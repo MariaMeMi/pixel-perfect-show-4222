@@ -1,3 +1,4 @@
+import { isReservedEmail, RESERVED_EMAIL_MESSAGE } from "@/lib/email-rules";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
@@ -251,6 +252,7 @@ function EmailRoutine({ plan, products }: { plan: Plan; products: Product[] }) {
     e.preventDefault();
     const ok = z.string().trim().email().max(255).safeParse(email);
     if (!ok.success) { toast.error("Please enter a valid email address."); return; }
+    if (isReservedEmail(ok.data)) { toast.error(RESERVED_EMAIL_MESSAGE); return; }
     setBusy(true);
     const names = (steps: Step[]) => steps.map((s) => s.label).join(" → ");
     const res = await submit({ data: { email: ok.data, experience: "routine", lang: lang === "de" ? "de" : "en", results: {

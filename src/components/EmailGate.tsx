@@ -1,3 +1,4 @@
+import { isReservedEmail, RESERVED_EMAIL_MESSAGE } from "@/lib/email-rules";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -21,6 +22,7 @@ const COPY = {
     privacy: "We'll use your email to provide access to your results and product updates. See our",
     policy: "Privacy Policy",
     invalid: "Please enter a valid email address.",
+    reserved: RESERVED_EMAIL_MESSAGE,
     failed: "Something went wrong. Please try again.",
   },
   de: {
@@ -31,6 +33,7 @@ const COPY = {
     privacy: "Wir nutzen deine E-Mail, um dir Zugang zu deinen Ergebnissen und Produkt-Updates zu geben. Siehe unsere",
     policy: "Datenschutzerklärung",
     invalid: "Bitte gib eine gültige E-Mail-Adresse ein.",
+    reserved: "Bitte nutze eine echte E-Mail-Adresse. Beispieladressen können nicht verwendet werden.",
     failed: "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
   },
 };
@@ -66,6 +69,7 @@ export function EmailGate({
     e.preventDefault();
     const parsed = z.string().trim().email().max(255).safeParse(email);
     if (!parsed.success) return setError(c.invalid);
+    if (isReservedEmail(parsed.data)) return setError(c.reserved);
     setBusy(true);
     setError("");
     try {

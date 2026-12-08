@@ -1,3 +1,4 @@
+import { isReservedEmail, RESERVED_EMAIL_MESSAGE } from "@/lib/email-rules";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Loader2, Mail } from "lucide-react";
@@ -40,6 +41,7 @@ export function SaveDay1({ onDone, beforeRedirect }: { onDone: (email?: string) 
     e.preventDefault();
     const p = z.object({ email: z.string().trim().email().max(255), password: z.string().min(8).max(72) }).safeParse({ email, password });
     if (!p.success) return setError("Enter a valid email and a password of at least 8 characters.");
+    if (isReservedEmail(p.data.email)) return setError(RESERVED_EMAIL_MESSAGE);
     setBusy("email"); setError("");
     const { data, error } = await supabase.auth.signUp({ email: p.data.email, password: p.data.password, options: { emailRedirectTo: window.location.origin } });
     setBusy(undefined);
