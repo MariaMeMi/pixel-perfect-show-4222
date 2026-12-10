@@ -37,6 +37,7 @@ export type Entry = {
   photo?: string | undefined; // data URL, only when photo retention is on
   feeling?: FeelingKey | undefined;
   triggers: TriggerKey[];
+  comment?: string;
 };
 
 export type Profile = {

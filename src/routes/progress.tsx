@@ -214,6 +214,24 @@ function ProgressPage() {
         {!isPlus && photos.length > FREE_PHOTOS ? <div className="mt-3"><PlusLock title="Full photo history" /></div> : null}
       </section>
 
+      {entries.some((entry) => entry.comment || entry.triggers.length) ? (
+        <section>
+          <h2 className="text-lg text-foreground">{t("progress.checkinNotes")}</h2>
+          <div className="mt-3 divide-y divide-border">
+            {entries.slice().reverse().filter((entry) => entry.comment || entry.triggers.length).map((entry) => (
+              <article key={entry.id} className="flex gap-3 py-4">
+                {entry.photo ? <img src={entry.photo} alt="" className="h-20 w-16 shrink-0 rounded-md object-cover" loading="lazy" /> : null}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">{new Date(entry.date).toLocaleDateString(lang === "ru" ? "ru-RU" : lang === "de" ? "de-DE" : "en-GB")}</p>
+                  {entry.triggers.length ? <p className="mt-1 text-xs text-primary">{entry.triggers.map((trigger) => t(`trigger.${trigger}`)).join(" · ")}</p> : null}
+                  {entry.comment ? <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">{entry.comment}</p> : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {first && last && first.id !== last.id && !isPlus ? <PlusLock title={t("progress.compare")} /> : null}
       {first && last && first.id !== last.id && isPlus ? (
         <section className="surface p-5">

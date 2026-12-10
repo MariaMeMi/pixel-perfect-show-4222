@@ -102,6 +102,9 @@ const en = {
   "checkin.multi": "Select all that apply",
   "checkin.finish": "Finish check-in",
   "checkin.skip": "Skip for now",
+  "checkin.comment": "Comment (optional)",
+  "checkin.commentPlaceholder": "For example: my skin after Botox, IPL, or trying new cosmetics.",
+  "progress.checkinNotes": "Check-in notes",
 
   "feeling.normal": "Normal",
   "feeling.warm": "Warm",
@@ -279,6 +282,9 @@ const de: Partial<Record<TKey, string>> = {
   "checkin.multi": "Mehrfachauswahl möglich",
   "checkin.finish": "Check-in abschließen",
   "checkin.skip": "Später",
+  "checkin.comment": "Kommentar (optional)",
+  "checkin.commentPlaceholder": "Zum Beispiel: meine Haut nach Botox, IPL oder neuen Kosmetikprodukten.",
+  "progress.checkinNotes": "Notizen zu deinen Check-ins",
 
   "feeling.normal": "Normal",
   "feeling.warm": "Warm",

@@ -31,3 +31,5 @@
 - [ ] Activate live Pro payments — waiting for Mary's approval
 - [x] Paywall appears right after photo + email in onboarding and Rosacea AI; verified phone/desktop
 - [x] Remove AI usage limits for Mary's own account (testing)
+
+- [x] Add optional selfie comments with existing trigger choices, preserve them through results, and show them in Progress; save/readback tests and phone/desktop checks passed.

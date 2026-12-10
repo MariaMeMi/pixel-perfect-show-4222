@@ -157,5 +157,8 @@
   "common.back": "Назад",
   "common.delete": "Удалить",
   "common.save": "Сохранить",
-  "nav.community": "Сообщество"
+  "nav.community": "Сообщество",
+  "checkin.comment": "Комментарий (необязательно)",
+  "checkin.commentPlaceholder": "Например: моя кожа после ботокса, IPL или новых косметических средств.",
+  "progress.checkinNotes": "Заметки к записям"
 }

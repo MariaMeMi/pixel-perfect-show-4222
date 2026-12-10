@@ -156,5 +156,8 @@
   "common.cancel": "Cancel",
   "common.back": "Back",
   "common.delete": "Delete",
-  "common.save": "Save"
+  "common.save": "Save",
+  "checkin.comment": "Comment (optional)",
+  "checkin.commentPlaceholder": "For example: my skin after Botox, IPL, or trying new cosmetics.",
+  "progress.checkinNotes": "Check-in notes"
 }

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Info, Leaf, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { CheckinContext } from "@/components/CheckinContext";
 import { Chip } from "@/components/Chip";
 import { FaceMap } from "@/components/FaceMap";
 import { ScoreRing } from "@/components/ScoreRing";
@@ -38,23 +39,7 @@ export const Route = createFileRoute("/results")({
 });
 
 const FEELINGS: FeelingKey[] = ["normal", "warm", "burning", "itchy", "dry", "sensitive"];
-const TRIGGERS: TriggerKey[] = [
-  "sun",
-  "heat",
-  "cold",
-  "stress",
-  "exercise",
-  "alcohol",
-  "spicy",
-  "hotDrinks",
-  "newSkincare",
-  "makeup",
-  "cycle",
-  "poorSleep",
-  "other",
-];
-
-type Pending = { analysis: Analysis; photo: string; date: string };
+type Pending = { analysis: Analysis; photo: string; date: string; comment?: string; triggers?: TriggerKey[] };
 
 function ResultsPage() {
   const { t, lang } = useI18n();
@@ -66,6 +51,8 @@ function ResultsPage() {
   const [feeling, setFeeling] = useState<FeelingKey | undefined>();
   const [triggers, setTriggers] = useState<TriggerKey[]>([]);
 
+  const [comment, setComment] = useState("");
+
   const [gated, setGated] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -74,7 +61,10 @@ function ResultsPage() {
       navigate({ to: "/analyze" });
       return;
     }
-    setPending(JSON.parse(raw) as Pending);
+    const saved = JSON.parse(raw) as Pending;
+    setPending(saved);
+    setComment(saved.comment ?? "");
+    setTriggers(saved.triggers ?? []);
     setEntries(loadEntries());
     // English users returning from Pro checkout already gave their email for this reading.
     setGated(!(lang === "en" && hasProvidedEmail()));
@@ -97,6 +87,11 @@ function ResultsPage() {
       return next;
     });
   });
+  useEffect(() => {
+    if (!pending) return;
+    window.sessionStorage.setItem("rosea.pending", JSON.stringify({ ...pending, comment, triggers }));
+  }, [pending, comment, triggers]);
+
   const baseline = useMemo(() => baselineScore(entries), [entries]);
 
   if (!pending || gated === null) return null;
@@ -138,6 +133,7 @@ function ResultsPage() {
       photo: profile.retainPhotos ? pending.photo : undefined,
       feeling,
       triggers,
+      comment: comment.trim(),
     });
     window.sessionStorage.removeItem("rosea.pending");
     noteReferredCheckin();
@@ -166,24 +162,7 @@ function ResultsPage() {
           ))}
         </div>
 
-        <div>
-          <h2 className="text-lg text-foreground">{t("checkin.affect")}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">{t("checkin.multi")}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {TRIGGERS.map((tr) => (
-              <Chip
-                key={tr}
-                label={t(`trigger.${tr}` as const)}
-                selected={triggers.includes(tr)}
-                onClick={() =>
-                  setTriggers((prev) =>
-                    prev.includes(tr) ? prev.filter((x) => x !== tr) : [...prev, tr],
-                  )
-                }
-              />
-            ))}
-          </div>
-        </div>
+        <CheckinContext comment={comment} onCommentChange={setComment} triggers={triggers} onTriggersChange={setTriggers} />
 
         <div className="space-y-3">
           <button

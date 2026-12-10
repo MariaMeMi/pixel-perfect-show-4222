@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ImageUp, Lock, Sun, Sparkles, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
-import type { Analysis } from "@/lib/types";
+import { CheckinContext } from "@/components/CheckinContext";
+import type { Analysis, TriggerKey } from "@/lib/types";
 import { track } from "@/lib/experiment";
 
 export const Route = createFileRoute("/analyze")({
@@ -59,6 +60,8 @@ function AnalyzePage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [comment, setComment] = useState("");
+  const [triggers, setTriggers] = useState<TriggerKey[]>([]);
   const [busy, setBusy] = useState(false);
   const [camera, setCamera] = useState<"off" | "starting" | "on">("off");
 
@@ -156,7 +159,7 @@ function AnalyzePage() {
       track("analysis_completed", "redness");
       window.sessionStorage.setItem(
         "rosea.pending",
-        JSON.stringify({ analysis: data, photo, date: new Date().toISOString() }),
+        JSON.stringify({ analysis: data, photo, date: new Date().toISOString(), comment: comment.trim(), triggers }),
       );
       navigate({ to: "/results" });
     } catch {
@@ -231,6 +234,8 @@ function AnalyzePage() {
         </div>
         {!photo && <span className="absolute bottom-5 rounded-full bg-card/90 px-4 py-2 text-xs font-medium text-foreground shadow-sm">{camera === "starting" ? t("analyze.startingCamera") : camera === "on" ? t("analyze.shutter") : t("analyze.takePhoto")}</span>}
       </button>
+
+      {photo ? <CheckinContext comment={comment} onCommentChange={setComment} triggers={triggers} onTriggersChange={setTriggers} /> : null}
 
       <ul className="space-y-2.5 text-sm text-secondary-foreground">
         {[
