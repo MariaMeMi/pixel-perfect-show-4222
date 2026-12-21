@@ -32,7 +32,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "RoseaSkin uses the camera so you can add a photo of your skin to a check-in and compare days.",
+          "cameraPermission": "RoseaSkin uses the camera to take the selfie for your skin scan and to add a photo of your skin to a check-in.",
           "microphonePermission": false,
           "photosPermission": false
         }

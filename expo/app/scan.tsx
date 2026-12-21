@@ -29,18 +29,36 @@ export default function ScanScreen() {
       <View style={{ gap: space.item, marginTop: space.inset }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Check my skin"
+          accessibilityLabel="Scan my face"
+          onPress={() => router.replace("/skin-scan")}
+          className="bg-primary active:opacity-80"
+          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 124, justifyContent: "space-between", gap: space.inset }}
+        >
+          <SymbolView {...symbolProps("face.smiling")} size={30} tintColor={c.primaryForeground} />
+          <View>
+            <Text className="text-[22px] font-extrabold text-primary-foreground" style={{ lineHeight: 28 }}>
+              Scan my face
+            </Text>
+            <Text className="text-[15px] text-primary-foreground" style={{ lineHeight: 20, opacity: 0.85 }}>
+              A selfie gets you a skin score and what to work on.
+            </Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Daily check-in"
           onPress={() => router.replace("/checkin")}
           className="bg-secondary active:opacity-80"
-          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 148, justifyContent: "space-between", gap: space.margin }}
+          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 124, justifyContent: "space-between", gap: space.inset }}
         >
           <SymbolView {...symbolProps("camera")} size={30} tintColor={c.primary} />
           <View>
             <Text className="text-[22px] font-extrabold text-secondary-foreground" style={{ lineHeight: 28 }}>
-              Check my skin
+              Daily check-in
             </Text>
             <Text className="text-[15px] text-secondary-foreground" style={{ lineHeight: 20, opacity: 0.75 }}>
-              Take a photo and note how your skin feels today.
+              Note how your skin feels today, with a photo if you like.
             </Text>
           </View>
         </Pressable>
@@ -50,7 +68,7 @@ export default function ScanScreen() {
           accessibilityLabel="Find a product"
           onPress={() => router.replace("/library")}
           className="bg-accent active:opacity-80"
-          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 148, justifyContent: "space-between", gap: space.margin }}
+          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 124, justifyContent: "space-between", gap: space.inset }}
         >
           <SymbolView {...symbolProps("magnifyingglass")} size={30} tintColor={c.accentForeground} />
           <View>

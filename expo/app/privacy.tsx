@@ -1,0 +1,60 @@
+import { Platform, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { ModalTop } from "@/components/ModalTop";
+import { readable } from "@/lib/layout";
+import { space, useThemeColors } from "@/lib/theme";
+
+const SECTIONS = [
+  {
+    title: "What stays on this phone",
+    body: "Your routines, products, check-ins, notes, check-in photos, skin quiz answers and scan results are kept on this phone only. Removing the app removes them.",
+  },
+  {
+    title: "Your account",
+    body: "Skin scans need an account, which holds your email address and a password we can't read. RoseaSkin and Rose AI use the same accounts, so one email works in both.",
+  },
+  {
+    title: "Skin scans",
+    body: "When you scan, your selfie, skin type and goals are sent to our AI provider to be read once. The selfie is not stored on our servers and is not used to identify you. We count how many scans each account makes so the service stays fair.",
+  },
+  {
+    title: "Product library",
+    body: "Searching the product library sends what you type to our server to find matching products.",
+  },
+  {
+    title: "Deleting your data",
+    body: "You can delete your account at any time under Account. Scans, check-ins and products can each be deleted where you see them.",
+  },
+] as const;
+
+export default function PrivacyScreen() {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.background }}
+      contentContainerStyle={[
+        readable,
+        { paddingHorizontal: space.margin, paddingTop: Platform.OS === "ios" ? space.inset : insets.top + space.stack, paddingBottom: insets.bottom + space.group },
+      ]}
+    >
+      <ModalTop label="Done" />
+      <Text accessibilityRole="header" className="text-[28px] font-extrabold text-foreground" style={{ lineHeight: 34, letterSpacing: -0.6, marginTop: space.stack }}>
+        Your data
+      </Text>
+      <View style={{ marginTop: space.inset, gap: space.margin }}>
+        {SECTIONS.map((s) => (
+          <View key={s.title} style={{ gap: space.inline }}>
+            <Text className="text-[17px] font-bold text-foreground" style={{ lineHeight: 22 }}>
+              {s.title}
+            </Text>
+            <Text className="text-[17px] text-muted-foreground" style={{ lineHeight: 24 }}>
+              {s.body}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}

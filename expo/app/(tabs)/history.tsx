@@ -4,19 +4,23 @@ import { Text, View } from "react-native";
 
 import { SegmentedControl } from "@/components/native";
 import { DiaryList } from "@/components/screens/DiaryList";
+import { ScanList } from "@/components/screens/ScanList";
 import { ShelfList } from "@/components/screens/ShelfList";
 import { TabActionFab } from "@/components/tab-action";
 import { readable } from "@/lib/layout";
+import { scansOf } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { tabAction } from "@/lib/tabs";
 import { space } from "@/lib/theme";
 
-type Section = "skin" | "products";
+type Section = "scans" | "skin" | "products";
 
 export default function HistoryScreen() {
   const params = useLocalSearchParams<{ show?: string }>();
   const { state } = useStore();
-  const [section, setSection] = useState<Section>(params.show === "products" ? "products" : "skin");
+  const [section, setSection] = useState<Section>(
+    params.show === "products" ? "products" : params.show === "skin" ? "skin" : "scans",
+  );
 
   const top = (
     <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset, gap: space.inset }]}>
@@ -25,7 +29,8 @@ export default function HistoryScreen() {
       </Text>
       <SegmentedControl<Section>
         options={[
-          { value: "skin", label: `Skin checks (${state.checkins.length})` },
+          { value: "scans", label: `Scans (${scansOf(state).length})` },
+          { value: "skin", label: `Check-ins (${state.checkins.length})` },
           { value: "products", label: `Products (${state.products.length})` },
         ]}
         value={section}
@@ -36,7 +41,7 @@ export default function HistoryScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      {section === "skin" ? <DiaryList top={top} /> : <ShelfList top={top} />}
+      {section === "scans" ? <ScanList top={top} /> : section === "skin" ? <DiaryList top={top} /> : <ShelfList top={top} />}
       <TabActionFab action={tabAction} />
     </View>
   );

@@ -3,6 +3,129 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "scanSkin",
+      "method": "POST",
+      "path": "/api/public/skin-scan",
+      "file": "src/routes/api/public/skin-scan.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "maxLength": 900000,
+            "pattern": "^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$"
+          },
+          "skinType": {
+            "type": "string",
+            "enum": [
+              "oily",
+              "dry",
+              "combination",
+              "normal",
+              "sensitive"
+            ]
+          },
+          "goals": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hydration",
+                "glow",
+                "evenTone",
+                "calm",
+                "breakouts",
+                "firmness"
+              ]
+            }
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "summary": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "score",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "score",
+          "summary",
+          "areas",
+          "tips"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "searchLibraryProducts",
       "method": "GET",
       "path": "/api/public/catalog-products",
@@ -93,16 +216,22 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/account.server.ts": "sha256:581a686bdf950aed74705b1a1a717df78d4c04c45aba1f460224df0fbf0c7025",
+    "src/lib/ai-limits.server.ts": "sha256:9ac29cc1c3cd476d0c10cd2319b5d43834466423cefbcc2aabf0b0dd5145dcb2",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/catalog-product.ts": "sha256:246760370a95ab4192093b8f7d042745d46710817d75b6ba38c442b3fb25346c",
+    "src/lib/api-schemas/skin-scan.ts": "sha256:b9421103578819a202e4747a0d300cbbe1ae881502cd3aa9a0410bc34247d36d",
     "src/lib/plus.server.ts": "sha256:80ce7e1698e8b93ce09966b9697d8f3f37b1db40713a6980fd0a0736e6e4e7e1",
     "src/lib/pro/pricing.ts": "sha256:2441d7cd68839215449702f4c9356a7a0bc5ebf5d77bc9ee64583bcd5015c4fc",
     "src/lib/pro/pro.server.ts": "sha256:b4ab3754a956df4436ee21c8c9a26194239e035814c10e20ca74d343b27cc7cd",
+    "src/lib/skin-photos.server.ts": "sha256:9edfc7c76ec9fc3aecc77e0880fb230ac71df14ccc277528d86cba7de7a42140",
     "src/lib/stripe.server.ts": "sha256:be58ddb119891a3e0a64cc4de171c83f2db94278a942b75997c7f729e687ec25",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:8a74999bcbcd2a198230456ec373b3e1ce4471df16300dfefac72bd9367df63d",
     "src/routes/api/public/catalog-products.ts": "sha256:973ea4725415de2f3a0d600619df0b0301cd3571a5229aa1a5964b56af527849",
     "src/routes/api/public/payments/webhook.ts": "sha256:b45b263951961cd41e85fbae39d166f230ad9eeb300846bd17c95258dce3c746",
+    "src/routes/api/public/skin-scan.ts": "sha256:34ce4dec1cfd314b9cb5b3c81fe1126ca7bc01be1c3b100758fe02960517cf0c",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

@@ -31,7 +31,9 @@ vi.mock("@/lib/experiment", () => ({
 
 import { EmailGate } from "@/components/EmailGate";
 import { SaveDay1 } from "@/components/onboarding/SaveDay1";
+import { isReservedEmail } from "@/lib/email-rules";
 import { submitEmail } from "@/lib/experiment.functions";
+import { credentialProblem, isReservedEmail as phoneRefuses } from "../../expo/lib/account-rules";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,5 +87,16 @@ describe("Example email addresses are refused at sign-up and at the email step b
     await expect(send({ data: { email: "Bot@Mail.Example.com", experience: "redness" } })).rejects.toThrow();
     await expect(send({ data: { email: "bot@probe.test", experience: "redness" } })).rejects.toThrow();
     expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("A person can't create a RoseaSkin account with name@example.com, and can with a real address", () => {
+    expect(credentialProblem("name@example.com", "a-long-password", true)).toMatch(/real email address/);
+    expect(credentialProblem("ada@rosemail.co", "a-long-password", true)).toBe("");
+  });
+
+  it("The RoseaSkin phone app refuses the same example addresses as Rose AI", () => {
+    for (const email of ["a@example.com", "a@mail.example.org", "a@probe.test", "a@x.invalid", "a@localhost", "ada@rosemail.co", "a@examples.com", "a@contest.io"]) {
+      expect(phoneRefuses(email)).toBe(isReservedEmail(email));
+    }
   });
 });

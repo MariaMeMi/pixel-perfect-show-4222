@@ -4,6 +4,7 @@ import { router, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TabActionFab } from "@/components/tab-action";
 import { useToast } from "@/components/ui/Toast";
@@ -17,8 +18,10 @@ import {
   isRoutineComplete,
   isStepDone,
   lastSevenDays,
+  latestScan,
   type Period,
   routineFor,
+  scoreWord,
   streak,
   toggleStep,
   TYPE_LABEL,
@@ -46,6 +49,8 @@ export default function TodayScreen() {
   const steps = routineFor(state.products, period);
   const complete = isRoutineComplete(state, day, period);
   const run = streak(state, today);
+  const insets = useSafeAreaInsets();
+  const scan = latestScan(state);
   // The picture keeps its shape on a phone and stops growing on a tablet.
   const artHeight = Math.min(Math.round(width * 0.7), 360) + pad.top;
 
@@ -75,6 +80,15 @@ export default function TodayScreen() {
             accessibilityLabel="A rose glass dropper bottle"
           />
           <LinearGradient colors={[c.clear, c.ground]} style={styles.artFade} pointerEvents="none" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Account"
+            onPress={() => router.push("/account")}
+            className="active:opacity-60"
+            style={[styles.account, { top: insets.top + space.inline }]}
+          >
+            <SymbolView {...symbolProps("person.circle")} size={28} tintColor={c.ink} />
+          </Pressable>
           <View style={[readable, { paddingHorizontal: space.margin }]}>
             <Text style={{ color: c.soft, fontSize: 15, lineHeight: 20, fontWeight: "600" }}>
               {today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
@@ -105,6 +119,34 @@ export default function TodayScreen() {
               )}
             </Text>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => (scan ? router.push({ pathname: "/scan-result", params: { id: scan.id } }) : router.push("/skin-scan"))}
+            className="active:opacity-80"
+            style={[styles.score, { backgroundColor: c.fill }]}
+          >
+            {scan ? (
+              <>
+                <Text style={{ color: c.ink, fontSize: 34, lineHeight: 41, fontWeight: "800", letterSpacing: -0.8, fontVariant: ["tabular-nums"] }}>
+                  {scan.score}
+                </Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: c.ink, fontSize: 17, lineHeight: 22, fontWeight: "700" }}>Skin score</Text>
+                  <Text style={{ color: c.soft, fontSize: 15, lineHeight: 20 }}>{scoreWord(scan.score)} at your last scan</Text>
+                </View>
+              </>
+            ) : (
+              <>
+                <SymbolView {...symbolProps("face.smiling")} size={28} tintColor={c.ink} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: c.ink, fontSize: 17, lineHeight: 22, fontWeight: "700" }}>Get your skin score</Text>
+                  <Text style={{ color: c.soft, fontSize: 15, lineHeight: 20 }}>Scan your face with a selfie</Text>
+                </View>
+              </>
+            )}
+            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.soft} />
+          </Pressable>
+          <View style={{ height: space.inset }} />
           <PeriodSwitch value={period} onChange={setPeriod} c={c} />
 
           <View style={{ flexDirection: "row", marginTop: space.group }} accessibilityLabel="The last seven days">
@@ -264,6 +306,8 @@ function DayMark({ date, status, isToday, c }: { date: Date; status: "full" | "p
 }
 
 const styles = StyleSheet.create({
+  account: { position: "absolute", right: space.inset, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  score: { flexDirection: "row", alignItems: "center", gap: space.inset, minHeight: 72, borderRadius: 24, paddingHorizontal: space.inset, paddingVertical: space.item },
   artFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 72 },
   switch: { flexDirection: "row", borderRadius: 26, padding: 4 },
   segment: { flex: 1, minHeight: 44, borderRadius: 22, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },

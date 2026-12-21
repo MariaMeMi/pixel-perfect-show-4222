@@ -88,6 +88,27 @@ export interface SkinProfile {
   budget: Budget;
 }
 
+/** One part of a face scan, as the server sends it. */
+export interface ScanArea {
+  key: string;
+  label: string;
+  /** 0 to 100; higher looks better. */
+  score: number;
+  note: string;
+}
+
+/** A face scan's result, kept on the phone. */
+export interface SkinScan {
+  id: string;
+  /** When it was taken, as an ISO date and time. */
+  at: string;
+  score: number;
+  summary: string;
+  areas: ScanArea[];
+  tips: string[];
+  photo?: string;
+}
+
 export interface SkinState {
   products: Product[];
   /** Product ids ticked off, by local day and routine. */
@@ -99,6 +120,8 @@ export interface SkinState {
   onboarded?: boolean;
   /** The skin quiz answers; absent when the quiz was skipped. */
   profile?: SkinProfile;
+  /** Face scans, newest first. Absent until the first one. */
+  scans?: SkinScan[];
 }
 
 export const emptyState: SkinState = { products: [], done: {}, checkins: [], sample: false };
@@ -250,13 +273,50 @@ export function skipQuiz(state: SkinState): SkinState {
   return { ...state, onboarded: true };
 }
 
-/** Removes the example products and entries, keeping the person's quiz answers. */
+/** Removes the example products and entries, keeping the person's quiz answers and their own scans. */
 export function clearExamples(state: SkinState): SkinState {
   return {
     ...emptyState,
     ...(state.onboarded ? { onboarded: true } : {}),
     ...(state.profile ? { profile: state.profile } : {}),
+    ...(state.scans ? { scans: state.scans } : {}),
   };
+}
+
+/** Face scans, newest first. */
+export function scansOf(state: SkinState): SkinScan[] {
+  return state.scans ?? [];
+}
+
+export function latestScan(state: SkinState): SkinScan | undefined {
+  return scansOf(state)[0];
+}
+
+/** Keeps a finished scan on the phone, newest first. */
+export function saveScan(state: SkinState, scan: SkinScan): SkinState {
+  const scans = [...scansOf(state).filter((s) => s.id !== scan.id), scan].sort((a, b) => (a.at < b.at ? 1 : -1));
+  return { ...state, scans };
+}
+
+export function deleteScan(state: SkinState, id: string): SkinState {
+  return { ...state, scans: scansOf(state).filter((s) => s.id !== id) };
+}
+
+/** The word shown beside a skin score. */
+export function scoreWord(score: number): string {
+  if (score >= 85) return "Great";
+  if (score >= 70) return "Good";
+  if (score >= 50) return "Fair";
+  return "Needs care";
+}
+
+/** How far a scan's score moved from the scan before it; null for the first scan. */
+export function scoreChange(state: SkinState, id: string): number | null {
+  const scans = scansOf(state);
+  const index = scans.findIndex((s) => s.id === id);
+  const current = scans[index];
+  const earlier = scans[index + 1];
+  return current && earlier ? current.score - earlier.score : null;
 }
 
 /** A product from Rose AI's library, as the phone receives it. */

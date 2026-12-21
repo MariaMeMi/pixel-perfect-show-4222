@@ -40,7 +40,8 @@
 - [ ] RoseaSkin competitor-style flow (Mary chose all four parts, Dec 21 2026):
   - [x] Welcome screen and skin quiz (skin type, goals, budget) before the app opens, skippable; walked through in Quick view
   - [x] Home, Scan button and History (skin checks and products) in the bottom bar; walked through in Quick view. Scan today opens the skin check-in or the product library, not an AI scan.
-  - [ ] AI face scan with skin score — needs RoseaSkin accounts (an open AI scan without sign-in could be abused) and uses AI credits
+  - [x] AI face scan with skin score: sign-in (email and password) only for scanning, selfie read once and not stored, score and five areas kept in History and on Home, 3 scans a day per account; walked through in Quick view with a test account. Not checked on a real phone; creating a brand-new account by email was not exercised end to end.
+  - [ ] RoseaSkin password reset and a RoseaSkin-branded confirmation email: today the confirmation link opens Rose AI's site, and there is no forgotten-password step (Rose AI has none either).
   - [ ] Pro paid-plan screen — needs App Store / Google Play in-app purchases, which need Mary's developer accounts and prices
 - [x] RoseaSkin uses Mary's palette (deep teal, dusty rose, blush pink, lavender, warm ivory), with new Today pictures and app icon; the icon reaches phones with the next app build.
 - [x] RoseaSkin Shelf can add products from Rose AI's library; Rose AI must be published before a store build so the library is live.

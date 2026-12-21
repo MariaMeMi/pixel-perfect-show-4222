@@ -7,6 +7,12 @@ const hasPicker = Platform.OS === "web" || requireOptionalNativeModule("Exponent
 
 export const cameraAvailable = hasPicker;
 
+// Shrinks the selfie before it is sent; native too, so an older phone shell may lack it.
+const hasResizer = Platform.OS === "web" || requireOptionalNativeModule("ExpoImageManipulator") != null;
+
+/** True when this version of the app can take and send a selfie for a skin scan. */
+export const scanCameraAvailable = hasPicker && hasResizer;
+
 export type PhotoResult =
   | { status: "taken"; photo: string }
   | { status: "cancelled" }
@@ -53,5 +59,44 @@ export function removePhoto(photo: string | undefined) {
     if (file.exists) file.delete();
   } catch {
     // Already gone.
+  }
+}
+
+export type ScanPhotoResult =
+  | { status: "taken"; /** The small copy that is sent to be read. */ dataUrl: string; /** The copy kept on this phone. */ photo?: string }
+  | { status: "cancelled" }
+  | { status: "denied" }
+  | { status: "unavailable" };
+
+/** Takes a selfie for a skin scan and shrinks it, so it sends quickly. */
+export async function takeScanPhoto(): Promise<ScanPhotoResult> {
+  if (!scanCameraAvailable) return { status: "unavailable" };
+  const ImagePicker = require("expo-image-picker") as typeof import("expo-image-picker");
+  const Resizer = require("expo-image-manipulator") as typeof import("expo-image-manipulator");
+  try {
+    if (Platform.OS !== "web") {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) return { status: "denied" };
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      cameraType: ImagePicker.CameraType.front,
+      quality: 0.8,
+    });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (!asset) return { status: "cancelled" };
+    const small = await Resizer.manipulateAsync(asset.uri, [{ resize: { width: 1024 } }], {
+      compress: 0.6,
+      format: Resizer.SaveFormat.JPEG,
+      base64: true,
+    });
+    if (!small.base64) return { status: "unavailable" };
+    const dataUrl = `data:image/jpeg;base64,${small.base64.replace(/^data:image\/\w+;base64,/, "")}`;
+    if (Platform.OS === "web") return { status: "taken", dataUrl };
+    const name = `scan-${Date.now()}.jpg`;
+    new File(small.uri).copy(new File(Paths.document, name));
+    return { status: "taken", dataUrl, photo: name };
+  } catch {
+    return { status: "unavailable" };
   }
 }

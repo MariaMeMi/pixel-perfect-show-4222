@@ -5,6 +5,13 @@ import {
   checkInFor,
   clearExamples,
   dayKey,
+  deleteScan,
+  latestScan,
+  saveScan,
+  scansOf,
+  scoreChange,
+  scoreWord,
+  type SkinScan,
   emptyState,
   isOnShelf,
   isRoutineComplete,
@@ -108,8 +115,33 @@ const libraryRows = vi.hoisted(() => ({
   filters: [] as string[],
 }));
 
+// The face scan's stand-ins: who is signed in, whether they have scans left, and what the AI answers.
+const SIGNED_IN = "signed.in.token";
+const scanWorld = vi.hoisted(() => ({ reply: "", calls: 0, allowed: true }));
+
+vi.mock("@lovable.dev/ai-gateway", () => ({
+  GatewayError: class GatewayError extends Error {},
+  streamResponse: async () => {
+    scanWorld.calls += 1;
+    return (async function* () {
+      yield { type: "response.output_text.delta", delta: scanWorld.reply };
+    })();
+  },
+}));
+
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: {
+    auth: { getUser: async () => ({ data: { user: { id: "user-1" } } }) },
+    rpc: async () => ({ data: scanWorld.allowed, error: null }),
+  },
+}));
+
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
+    auth: {
+      getClaims: async (token: string) =>
+        token === "signed.in.token" ? { data: { claims: { sub: "user-1" } }, error: null } : { data: null, error: new Error("bad token") },
+    },
     from: () => {
       const query = {
         select: () => query,
@@ -241,5 +273,96 @@ describe("A new person answers a short skin quiz before the app opens", () => {
     expect(cleared.products).toHaveLength(0);
     expect(cleared.profile?.skinType).toBe("normal");
     expect(needsWelcome(cleared)).toBe(false);
+  });
+});
+
+const SELFIE = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
+
+async function scanFace(token?: string) {
+  process.env["SUPABASE_URL"] = "https://example.invalid";
+  process.env["SUPABASE_PUBLISHABLE_KEY"] = "test-key";
+  const { Route } = await import("../routes/api/public/skin-scan");
+  const handlers = Route.options.server?.handlers as unknown as Record<string, (ctx: { request: Request }) => Promise<Response>>;
+  const response = await handlers["POST"]!({
+    request: new Request("https://app.invalid/api/public/skin-scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ image: SELFIE, skinType: "dry", goals: ["hydration"] }),
+    }),
+  });
+  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+}
+
+const reading = (scores: number[]) =>
+  JSON.stringify({
+    face_visible: true,
+    summary: "Your skin looks comfortable today.",
+    areas: ["hydration", "texture", "tone", "clarity", "radiance"].map((key, i) => ({ key, score: scores[i], note: "Looks even." })),
+    tips: ["Wear sunscreen every morning."],
+  });
+
+describe("A signed-in person can scan their face for a skin score", () => {
+  const scan = (id: string, at: string, score: number): SkinScan => ({ id, at, score, summary: "", areas: [], tips: [] });
+
+  it("Someone who isn't signed in can't run a skin scan", async () => {
+    scanWorld.calls = 0;
+    const { status } = await scanFace();
+    expect(status).toBe(401);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A signed-in person gets a skin score that is the average of the five areas", async () => {
+    scanWorld.allowed = true;
+    scanWorld.reply = reading([80, 70, 60, 90, 75]);
+    const { status, body } = await scanFace(SIGNED_IN);
+    expect(status).toBe(200);
+    expect(body["score"]).toBe(75);
+    expect((body["areas"] as { label: string; score: number }[]).map((a) => `${a.label} ${a.score}`)).toEqual([
+      "Hydration 80",
+      "Texture 70",
+      "Even tone 60",
+      "Clarity 90",
+      "Radiance 75",
+    ]);
+    expect(body["tips"]).toEqual(["Wear sunscreen every morning."]);
+  });
+
+  it("A signed-in person whose photo shows no face is asked to try again", async () => {
+    scanWorld.allowed = true;
+    scanWorld.reply = JSON.stringify({ face_visible: false, summary: "", areas: [], tips: [] });
+    const { status, body } = await scanFace(SIGNED_IN);
+    expect(status).toBe(422);
+    expect(body["error"]).toMatch(/couldn't see a face/);
+  });
+
+  it("A person who has used up today's scans is told to come back tomorrow, and no scan runs", async () => {
+    scanWorld.allowed = false;
+    scanWorld.calls = 0;
+    const { status, body } = await scanFace(SIGNED_IN);
+    scanWorld.allowed = true;
+    expect(status).toBe(429);
+    expect(body["error"]).toMatch(/tomorrow/);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A new scan goes to the top of the person's history and shows how the score moved", () => {
+    let state = saveScan(emptyState, scan("a", "2026-12-20T09:00:00.000Z", 68));
+    state = saveScan(state, scan("b", "2026-12-21T09:00:00.000Z", 74));
+    expect(scansOf(state).map((s) => s.id)).toEqual(["b", "a"]);
+    expect(latestScan(state)?.score).toBe(74);
+    expect(scoreChange(state, "b")).toBe(6);
+    expect(scoreChange(state, "a")).toBeNull();
+    expect(scoreWord(74)).toBe("Good");
+    expect(scoreWord(49)).toBe("Needs care");
+  });
+
+  it("A person who deletes a scan no longer sees it in their history", () => {
+    const state = deleteScan(saveScan(emptyState, scan("a", "2026-12-20T09:00:00.000Z", 68)), "a");
+    expect(scansOf(state)).toEqual([]);
+  });
+
+  it("Clearing the example products keeps the person's own scans", () => {
+    const state = saveScan(sampleState(new Date(2026, 11, 21)), scan("a", "2026-12-20T09:00:00.000Z", 68));
+    expect(scansOf(clearExamples(state)).map((s) => s.id)).toEqual(["a"]);
   });
 });

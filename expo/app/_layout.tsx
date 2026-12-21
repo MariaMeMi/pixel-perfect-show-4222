@@ -101,6 +101,11 @@ export default function RootLayout() {
                       <Stack.Screen name="product" options={{ presentation: "modal" }} />
                       <Stack.Screen name="library" options={{ presentation: "modal" }} />
                       <Stack.Screen name="scan" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="skin-scan" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="scan-result" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="sign-in" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="account" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="privacy" options={{ presentation: "modal" }} />
                       <Stack.Screen name="welcome" options={{ gestureEnabled: false, animation: "fade" }} />
                     </Stack>
                    </LovableApiGate>

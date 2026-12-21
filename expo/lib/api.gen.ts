@@ -35,6 +35,36 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface DeleteAccountOutput {
+  ok: boolean;
+}
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
+export interface ScanSkinInput {
+  image: string;
+  skinType?: "oily" | "dry" | "combination" | "normal" | "sensitive";
+  /**
+   * @maxItems 6
+   */
+  goals?: ("hydration" | "glow" | "evenTone" | "calm" | "breakouts" | "firmness")[];
+}
+export interface ScanSkinOutput {
+  score: number;
+  summary: string;
+  areas: {
+    key: string;
+    label: string;
+    score: number;
+    note: string;
+  }[];
+  tips: string[];
+}
+export function scanSkin(input: ScanSkinInput): Promise<ScanSkinOutput> {
+  return api.post<ScanSkinOutput>(`/api/public/skin-scan`, input);
+}
+
 export interface SearchLibraryProductsInput {
   q?: string;
   offset?: number;
