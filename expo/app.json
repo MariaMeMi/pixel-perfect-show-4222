@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "pb2561c6f626e4ed699293a5012b43626",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -32,7 +36,8 @@
           "microphonePermission": false,
           "photosPermission": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.exactmatchscreen.rz7bgn"

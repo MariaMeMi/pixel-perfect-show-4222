@@ -50,6 +50,8 @@ import { Route as AuthenticatedClinicianPhotosRouteImport } from './routes/_auth
 import { Route as AuthenticatedClinicianProgressRouteImport } from './routes/_authenticated/clinician/progress'
 import { Route as AuthenticatedClinicianSettingsRouteImport } from './routes/_authenticated/clinician/settings'
 import { Route as AuthenticatedHairAdminRouteImport } from './routes/_authenticated/hair/admin'
+import { Route as ApiPublicCatalogProductsRouteImport } from './routes/api/public/catalog-products'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as CommunityCategorySlugRouteImport } from './routes/community.category.$slug'
 import { Route as CommunityEditIdRouteImport } from './routes/community.edit.$id'
 import { Route as CommunityPostIdRouteImport } from './routes/community.post.$id'
@@ -275,6 +277,17 @@ const AuthenticatedHairAdminRoute = AuthenticatedHairAdminRouteImport.update({
   path: '/hair/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCatalogProductsRoute =
+  ApiPublicCatalogProductsRouteImport.update({
+    id: '/api/public/catalog-products',
+    path: '/api/public/catalog-products',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunityCategorySlugRoute = CommunityCategorySlugRouteImport.update({
   id: '/community/category/$slug',
   path: '/community/category/$slug',
@@ -383,6 +396,8 @@ export interface FileRoutesByFullPath {
   '/clinician/progress': typeof AuthenticatedClinicianProgressRoute
   '/clinician/settings': typeof AuthenticatedClinicianSettingsRoute
   '/hair/admin': typeof AuthenticatedHairAdminRoute
+  '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
   '/community/edit/$id': typeof CommunityEditIdRoute
   '/community/post/$id': typeof CommunityPostIdRoute
@@ -437,6 +452,8 @@ export interface FileRoutesByTo {
   '/clinician/progress': typeof AuthenticatedClinicianProgressRoute
   '/clinician/settings': typeof AuthenticatedClinicianSettingsRoute
   '/hair/admin': typeof AuthenticatedHairAdminRoute
+  '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
   '/community/edit/$id': typeof CommunityEditIdRoute
   '/community/post/$id': typeof CommunityPostIdRoute
@@ -493,6 +510,8 @@ export interface FileRoutesById {
   '/_authenticated/clinician/progress': typeof AuthenticatedClinicianProgressRoute
   '/_authenticated/clinician/settings': typeof AuthenticatedClinicianSettingsRoute
   '/_authenticated/hair/admin': typeof AuthenticatedHairAdminRoute
+  '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
   '/community/edit/$id': typeof CommunityEditIdRoute
   '/community/post/$id': typeof CommunityPostIdRoute
@@ -549,6 +568,8 @@ export interface FileRouteTypes {
     | '/clinician/progress'
     | '/clinician/settings'
     | '/hair/admin'
+    | '/api/public/catalog-products'
+    | '/api/public/version'
     | '/community/category/$slug'
     | '/community/edit/$id'
     | '/community/post/$id'
@@ -603,6 +624,8 @@ export interface FileRouteTypes {
     | '/clinician/progress'
     | '/clinician/settings'
     | '/hair/admin'
+    | '/api/public/catalog-products'
+    | '/api/public/version'
     | '/community/category/$slug'
     | '/community/edit/$id'
     | '/community/post/$id'
@@ -658,6 +681,8 @@ export interface FileRouteTypes {
     | '/_authenticated/clinician/progress'
     | '/_authenticated/clinician/settings'
     | '/_authenticated/hair/admin'
+    | '/api/public/catalog-products'
+    | '/api/public/version'
     | '/community/category/$slug'
     | '/community/edit/$id'
     | '/community/post/$id'
@@ -705,6 +730,8 @@ export interface RootRouteChildren {
   CommunityNewRoute: typeof CommunityNewRoute
   ProductsIdRoute: typeof ProductsIdRoute
   CommunityIndexRoute: typeof CommunityIndexRoute
+  ApiPublicCatalogProductsRoute: typeof ApiPublicCatalogProductsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   CommunityCategorySlugRoute: typeof CommunityCategorySlugRoute
   CommunityEditIdRoute: typeof CommunityEditIdRoute
   CommunityPostIdRoute: typeof CommunityPostIdRoute
@@ -1006,6 +1033,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHairAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/catalog-products': {
+      id: '/api/public/catalog-products'
+      path: '/api/public/catalog-products'
+      fullPath: '/api/public/catalog-products'
+      preLoaderRoute: typeof ApiPublicCatalogProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/community/category/$slug': {
       id: '/community/category/$slug'
       path: '/community/category/$slug'
@@ -1171,6 +1212,8 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityNewRoute: CommunityNewRoute,
   ProductsIdRoute: ProductsIdRoute,
   CommunityIndexRoute: CommunityIndexRoute,
+  ApiPublicCatalogProductsRoute: ApiPublicCatalogProductsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   CommunityCategorySlugRoute: CommunityCategorySlugRoute,
   CommunityEditIdRoute: CommunityEditIdRoute,
   CommunityPostIdRoute: CommunityPostIdRoute,

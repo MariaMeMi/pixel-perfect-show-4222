@@ -26,7 +26,7 @@ export default function ShelfScreen() {
     toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => update(() => before) } });
   };
 
-  const header = (
+  const title = (
     <View style={[readable, { flexDirection: "row", alignItems: "flex-end", paddingTop: space.inset, marginBottom: space.inset }]}>
       <View style={{ flex: 1 }}>
         <Text accessibilityRole="header" className="text-[34px] font-extrabold text-foreground" style={{ lineHeight: 41, letterSpacing: -0.8 }}>
@@ -47,6 +47,18 @@ export default function ShelfScreen() {
     </View>
   );
 
+  const library = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push("/library")}
+      className="min-h-[52px] flex-row items-center justify-center rounded-full bg-secondary active:opacity-70"
+      style={[readable, { gap: space.stack, marginBottom: space.inset }]}
+    >
+      <SymbolView {...symbolProps("magnifyingglass")} size={20} tintColor={c.foreground} />
+      <Text className="text-[17px] font-bold text-secondary-foreground">Choose from the library</Text>
+    </Pressable>
+  );
+
   const footer = state.sample ? (
     <View style={[readable, { flexDirection: "row", alignItems: "center", marginTop: space.inset }]}>
       <Text className="flex-1 text-[15px] text-muted-foreground">These are examples</Text>
@@ -61,7 +73,7 @@ export default function ShelfScreen() {
       className="flex-1 bg-background"
       data={products}
       keyExtractor={(p) => p.id}
-      ListHeaderComponent={header}
+      ListHeaderComponent={<>{title}{library}</>}
       ListFooterComponent={footer}
       ListEmptyComponent={
         <View style={[readable, { gap: space.item, paddingTop: space.group }]}>

@@ -186,6 +186,36 @@ export function saveProduct(
   return { ok: true, state: { ...state, products }, value: product };
 }
 
+/** A product from Rose AI's library, as the phone receives it. */
+export interface LibraryItem {
+  id: string;
+  name: string;
+  brand: string;
+  /** A kind this version of the app does not know arrives as any other text and is shelved as a treatment. */
+  type: string;
+}
+
+export const libraryProductId = (libraryId: string) => `lib-${libraryId}`;
+
+export function isOnShelf(state: SkinState, libraryId: string): boolean {
+  return state.products.some((p) => p.id === libraryProductId(libraryId));
+}
+
+/** Puts a library product on the shelf once: sunscreen in the morning only, everything else morning and evening. */
+export function addFromLibrary(state: SkinState, item: LibraryItem): SkinState {
+  if (isOnShelf(state, item.id)) return state;
+  const type = (PRODUCT_TYPES as readonly string[]).includes(item.type) ? (item.type as ProductType) : "treatment";
+  const result = saveProduct(state, {
+    id: libraryProductId(item.id),
+    name: item.name,
+    brand: item.brand,
+    type,
+    am: true,
+    pm: type !== "spf",
+  });
+  return result.ok ? result.state : state;
+}
+
 export function deleteProduct(state: SkinState, id: string): SkinState {
   return { ...state, products: state.products.filter((p) => p.id !== id) };
 }

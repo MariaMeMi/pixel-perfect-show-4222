@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
+  addFromLibrary,
   checkInFor,
   dayKey,
   emptyState,
+  isOnShelf,
   isRoutineComplete,
   periodForHour,
   progress,
@@ -93,5 +95,102 @@ describe("A person can save a daily skin check-in with a note", () => {
     const { done, total } = progress(state, dayKey(today), "am");
     expect(done).toBeGreaterThan(0);
     expect(done).toBeLessThan(total);
+  });
+});
+
+// The library feed's database rows, standing in for Rose AI's product table.
+const libraryRows = vi.hoisted(() => ({
+  rows: [] as { id: string; name: string; brand: string; category: string; verification_status: string; normalized_key: string; why?: string }[],
+  filters: [] as string[],
+}));
+
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
+    from: () => {
+      const query = {
+        select: () => query,
+        eq: () => query,
+        in: () => query,
+        neq: (column: string, value: string) => {
+          libraryRows.filters.push(`${column}!=${value}`);
+          return query;
+        },
+        or: (filter: string) => {
+          libraryRows.filters.push(filter);
+          return query;
+        },
+        order: () => query,
+        range: () => Promise.resolve({ data: libraryRows.rows, error: null }),
+      };
+      return query;
+    },
+  }),
+}));
+
+async function searchLibrary(input: Record<string, unknown> = {}) {
+  process.env["SUPABASE_URL"] = "https://example.invalid";
+  process.env["SUPABASE_PUBLISHABLE_KEY"] = "test-key";
+  const { Route } = await import("../routes/api/public/catalog-products");
+  const handlers = Route.options.server?.handlers as unknown as Record<string, (ctx: { request: Request }) => Promise<Response>>;
+  const url = `https://app.invalid/api/public/catalog-products?input=${encodeURIComponent(JSON.stringify(input))}`;
+  const response = await handlers["GET"]!({ request: new Request(url) });
+  return { status: response.status, body: (await response.json()) as { products: Record<string, unknown>[]; nextOffset: number | null } };
+}
+
+describe("Products from the Rose AI library can be added to the shelf", () => {
+  const sunscreen = { id: "0b5f6a52-3c7e-4c52-9f0c-0d4f5f2f1a11", name: "Daily Shield SPF 50", brand: "Solis", type: "spf" };
+  const cream = { id: "7a2d9c1e-5b4f-4e0a-8c3d-2f1e0d9c8b7a", name: "Barrier Cream", brand: "Norra", type: "moisturiser" };
+
+  it("Someone without an account gets the library's products with their name, brand and kind", async () => {
+    libraryRows.rows = [
+      { id: cream.id, name: "Barrier Cream", brand: "Norra", category: "redness_moisturizer", verification_status: "verified", normalized_key: "norrabarriercream", why: "For rosacea-prone skin" },
+      { id: sunscreen.id, name: "Daily Shield SPF 50", brand: "Solis", category: "sunscreen", verification_status: "pending", normalized_key: "solisdailyshieldspf50" },
+    ];
+    const { status, body } = await searchLibrary();
+    expect(status).toBe(200);
+    expect(body.products).toEqual([
+      { id: cream.id, name: "Barrier Cream", brand: "Norra", type: "moisturiser", checked: true },
+      { id: sunscreen.id, name: "Daily Shield SPF 50", brand: "Solis", type: "spf", checked: false },
+    ]);
+  });
+
+  it("A product Rose AI lists under two of its categories shows once in the library", async () => {
+    libraryRows.rows = [
+      { id: cream.id, name: "Barrier Cream", brand: "Norra", category: "moisturizer", verification_status: "verified", normalized_key: "norrabarriercream" },
+      { id: sunscreen.id, name: "Barrier Cream", brand: "Norra", category: "rescue", verification_status: "verified", normalized_key: "norrabarriercream" },
+    ];
+    const { body } = await searchLibrary();
+    expect(body.products.map((p) => p["name"])).toEqual(["Barrier Cream"]);
+  });
+
+  it("The library leaves makeup out and searches by name or brand", async () => {
+    libraryRows.rows = [];
+    libraryRows.filters = [];
+    await searchLibrary({ q: "norra),id.gt.(0" });
+    expect(libraryRows.filters).toContain("category!=complexion");
+    expect(libraryRows.filters).toContain("name.ilike.%norra id gt 0%,brand.ilike.%norra id gt 0%");
+  });
+
+  it("A person who taps a library moisturiser finds it in both their morning and evening routines", () => {
+    const state = addFromLibrary(emptyState, cream);
+    expect(routineFor(state.products, "am").map((p) => p.name)).toEqual(["Barrier Cream"]);
+    expect(routineFor(state.products, "pm").map((p) => p.name)).toEqual(["Barrier Cream"]);
+    expect(isOnShelf(state, cream.id)).toBe(true);
+  });
+
+  it("A library sunscreen goes into the morning routine only", () => {
+    const state = addFromLibrary(emptyState, sunscreen);
+    expect(routineFor(state.products, "am")).toHaveLength(1);
+    expect(routineFor(state.products, "pm")).toHaveLength(0);
+  });
+
+  it("Tapping the same library product twice keeps one copy on the shelf", () => {
+    const state = addFromLibrary(addFromLibrary(emptyState, cream), cream);
+    expect(state.products).toHaveLength(1);
+  });
+
+  it("A library product of a kind the app does not know is shelved as a treatment", () => {
+    const state = addFromLibrary(emptyState, { ...cream, type: "__unknown__" });
+    expect(state.products[0]?.type).toBe("treatment");
   });
 });

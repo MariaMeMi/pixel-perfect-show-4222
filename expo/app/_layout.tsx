@@ -9,6 +9,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -88,6 +89,7 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <StoreProvider>
                   <ExpandHost>
+                   <LovableApiGate>
                     <Stack
                       screenOptions={{
                         headerShown: false,
@@ -97,7 +99,9 @@ export default function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen name="checkin" options={{ presentation: "modal" }} />
                       <Stack.Screen name="product" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="library" options={{ presentation: "modal" }} />
                     </Stack>
+                   </LovableApiGate>
                   </ExpandHost>
                 </StoreProvider>
                 <ToastHost />
