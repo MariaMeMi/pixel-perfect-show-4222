@@ -12,6 +12,8 @@ interface Store {
   /** The routine Today shows: morning or evening. */
   period: Period;
   setPeriod: (period: Period) => void;
+  /** False until what was saved on the phone has been read. */
+  ready: boolean;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -21,6 +23,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SkinState>(() => sampleState(new Date()));
   const [period, setPeriod] = useState<Period>(() => periodForHour(new Date().getHours()));
   const loaded = useRef(false);
+  const [ready, setReady] = useState(false);
   // Changes made before storage answered are kept and applied on top of what was saved.
   const early = useRef<((state: SkinState) => SkinState)[]>([]);
 
@@ -44,9 +47,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (early.current.length > 0) AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
         }
         early.current = [];
+        setReady(true);
       })
       .catch(() => {
         loaded.current = true;
+        if (!cancelled) setReady(true);
       });
     return () => {
       cancelled = true;
@@ -62,7 +67,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(() => ({ state, update, period, setPeriod }), [state, update, period]);
+  const value = useMemo(() => ({ state, update, period, setPeriod, ready }), [state, update, period, ready]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

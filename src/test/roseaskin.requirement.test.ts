@@ -3,16 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 import {
   addFromLibrary,
   checkInFor,
+  clearExamples,
   dayKey,
   emptyState,
   isOnShelf,
   isRoutineComplete,
+  needsWelcome,
   periodForHour,
   progress,
   routineFor,
   saveCheckIn,
+  saveProfile,
   saveProduct,
   sampleState,
+  skipQuiz,
   type SkinState,
   streak,
   toggleStep,
@@ -192,5 +196,50 @@ describe("Products from the Rose AI library can be added to the shelf", () => {
   it("A library product of a kind the app does not know is shelved as a treatment", () => {
     const state = addFromLibrary(emptyState, { ...cream, type: "__unknown__" });
     expect(state.products[0]?.type).toBe("treatment");
+  });
+});
+
+describe("A new person answers a short skin quiz before the app opens", () => {
+  it("Someone opening the app for the first time is sent to the welcome and quiz", () => {
+    expect(needsWelcome(sampleState(new Date(2026, 11, 21)))).toBe(true);
+  });
+
+  it("A person who answers skin type, goals and budget gets into the app with those answers kept", () => {
+    const result = saveProfile(emptyState, { skinType: "dry", goals: ["glow", "hydration"], budget: "under50" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(needsWelcome(result.state)).toBe(false);
+    expect(result.state.profile).toEqual({ skinType: "dry", goals: ["hydration", "glow"], budget: "under50" });
+  });
+
+  it("A person who picks no skin type is asked to choose one", () => {
+    const result = saveProfile(emptyState, { skinType: null, goals: ["glow"], budget: "any" });
+    expect(result).toEqual({ ok: false, error: "Choose your skin type." });
+  });
+
+  it("A person who picks no goal is asked to choose at least one", () => {
+    const result = saveProfile(emptyState, { skinType: "oily", goals: [], budget: "any" });
+    expect(result).toEqual({ ok: false, error: "Choose at least one goal." });
+  });
+
+  it("A person who picks no budget is asked to choose one", () => {
+    const result = saveProfile(emptyState, { skinType: "oily", goals: ["calm"], budget: null });
+    expect(result).toEqual({ ok: false, error: "Choose a monthly budget." });
+  });
+
+  it("A person who skips the quiz gets into the app without answers", () => {
+    const state = skipQuiz(emptyState);
+    expect(needsWelcome(state)).toBe(false);
+    expect(state.profile).toBeUndefined();
+  });
+
+  it("Clearing the example products keeps the person's quiz answers", () => {
+    const answered = saveProfile(sampleState(new Date(2026, 11, 21)), { skinType: "normal", goals: ["firmness"], budget: "under100" });
+    expect(answered.ok).toBe(true);
+    if (!answered.ok) return;
+    const cleared = clearExamples(answered.state);
+    expect(cleared.products).toHaveLength(0);
+    expect(cleared.profile?.skinType).toBe("normal");
+    expect(needsWelcome(cleared)).toBe(false);
   });
 });

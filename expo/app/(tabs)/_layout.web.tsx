@@ -1,14 +1,19 @@
+import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 
 import { FloatingTabBar } from "@/components/floating-tab-bar";
 import { tabAction, TABS } from "@/lib/tabs";
+import { needsWelcome } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { routineColors, useThemeColors } from "@/lib/theme";
 
 export default function TabsLayout() {
   const c = useThemeColors();
-  const { period } = useStore();
+  const { period, ready, state } = useStore();
+  // A new person meets the welcome and skin quiz first; nothing draws until the phone's saved state is read.
+  if (!ready) return null;
+  if (needsWelcome(state)) return <Redirect href="/welcome" />;
   return (
     <Tabs
       screenOptions={{ headerShown: false, tabBarActiveTintColor: c.primary }}

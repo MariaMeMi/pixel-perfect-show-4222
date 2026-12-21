@@ -10,41 +10,45 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// RoseaSkin: an amber dropper bottle and its printed label. Today is amber glass by day and bottle-brown at night;
-// product names are set heavy like label type, and things settle like a drop landing.
+// RoseaSkin, in the palette Mary chose: deep teal for actions, dusty rose and blush pink for warmth, lavender as
+// the accent, on warm ivory. Today is blush pink by day and deep teal at night.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f7f7f7",
-    foreground: "#1a1206",
+    background: "#f4f2ed",
+    foreground: "#1e2621",
     card: "#ffffff",
-    cardForeground: "#1a1206",
-    primary: "#8f4a00",
+    cardForeground: "#1e2621",
+    primary: "#315c5f",
     primaryForeground: "#ffffff",
-    secondary: "#ecebe9",
-    secondaryForeground: "#1a1206",
-    muted: "#ecebe9",
-    mutedForeground: "#665e53",
-    destructive: "#c4121f",
+    secondary: "#f8dede",
+    secondaryForeground: "#1e2621",
+    muted: "#e9e6df",
+    mutedForeground: "#56625c",
+    accent: "#e6e1f7",
+    accentForeground: "#4b3a8c",
+    destructive: "#b3261e",
     destructiveForeground: "#ffffff",
-    border: "#e3e2e0",
-    input: "#ecebe9",
+    border: "#e2dfd8",
+    input: "#e9e6df",
   },
   dark: {
-    background: "#120a03",
-    foreground: "#f7ebda",
-    card: "#1f140a",
-    cardForeground: "#f7ebda",
-    primary: "#f5b637",
-    primaryForeground: "#1a1206",
-    secondary: "#2b1e12",
-    secondaryForeground: "#f7ebda",
-    muted: "#2b1e12",
-    mutedForeground: "#b5a48d",
-    destructive: "#ff6b5e",
-    destructiveForeground: "#1a0705",
-    border: "#3a2b1c",
-    input: "#2b1e12",
+    background: "#141a17",
+    foreground: "#f4f2ed",
+    card: "#1e2621",
+    cardForeground: "#f4f2ed",
+    primary: "#dbaebc",
+    primaryForeground: "#1e2621",
+    secondary: "#2a3a3b",
+    secondaryForeground: "#f4f2ed",
+    muted: "#28312c",
+    mutedForeground: "#a9b3ae",
+    accent: "#3a3357",
+    accentForeground: "#dbd1f8",
+    destructive: "#ff8a80",
+    destructiveForeground: "#1e2621",
+    border: "#36423d",
+    input: "#28312c",
   },
 } as const;
 
@@ -91,10 +95,10 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   dark: navigationTheme("dark", DarkTheme),
 };
 
-// Today's ground follows the routine, not the phone's appearance: lit amber glass in the morning, the bottle in shade at night.
+// Today's ground follows the routine, not the phone's appearance: blush pink in the morning, deep teal at night.
 const routinePalette = {
-  am: { ground: "#f5b637", ink: "#1f1305", soft: "#5c3a00", line: "rgba(31,19,5,0.16)", fill: "rgba(31,19,5,0.09)", clear: "rgba(245,182,55,0)" },
-  pm: { ground: "#190b02", ink: "#f8ecd9", soft: "#c4a57c", line: "rgba(248,236,217,0.16)", fill: "rgba(248,236,217,0.10)", clear: "rgba(25,11,2,0)" },
+  am: { ground: "#f8dede", ink: "#1e2621", soft: "#4f5d58", line: "rgba(30,38,33,0.14)", fill: "rgba(30,38,33,0.07)", clear: "rgba(248,222,222,0)" },
+  pm: { ground: "#315c5f", ink: "#f4f2ed", soft: "#d7dcd2", line: "rgba(244,242,237,0.20)", fill: "rgba(244,242,237,0.12)", clear: "rgba(49,92,95,0)" },
 } as const;
 
 export type RoutineColors = (typeof routinePalette)["am" | "pm"];
@@ -109,8 +113,8 @@ export function depth(scheme: ColorScheme) {
     ? { borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.10)" }
     : {
         borderWidth: StyleSheet.hairlineWidth,
-        borderColor: "rgba(26,18,6,0.07)",
-        shadowColor: "#1a1206",
+        borderColor: "rgba(30,38,33,0.07)",
+        shadowColor: "#1e2621",
         shadowOpacity: 0.08,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 3 },

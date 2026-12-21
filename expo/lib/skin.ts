@@ -51,6 +51,43 @@ export interface CheckIn {
   photo?: string;
 }
 
+export const SKIN_TYPES = ["oily", "dry", "combination", "normal", "sensitive"] as const;
+export type SkinType = (typeof SKIN_TYPES)[number];
+export const SKIN_TYPE_LABEL: Record<SkinType, { name: string; hint: string }> = {
+  oily: { name: "Oily", hint: "Shiny by midday, visible pores." },
+  dry: { name: "Dry", hint: "Tight or flaky, drinks up moisturiser." },
+  combination: { name: "Combination", hint: "Oily forehead, nose and chin, drier cheeks." },
+  normal: { name: "Normal", hint: "Balanced, rarely tight or shiny." },
+  sensitive: { name: "Sensitive", hint: "Reacts easily to new products." },
+};
+
+export const GOALS = ["hydration", "glow", "evenTone", "calm", "breakouts", "firmness"] as const;
+export type Goal = (typeof GOALS)[number];
+export const GOAL_LABEL: Record<Goal, string> = {
+  hydration: "Hydration",
+  glow: "Glow",
+  evenTone: "Even tone",
+  calm: "Calmer skin",
+  breakouts: "Fewer breakouts",
+  firmness: "Firmness",
+};
+
+export const BUDGETS = ["under25", "under50", "under100", "any"] as const;
+export type Budget = (typeof BUDGETS)[number];
+export const BUDGET_LABEL: Record<Budget, string> = {
+  under25: "Up to $25",
+  under50: "$25 – $50",
+  under100: "$50 – $100",
+  any: "No set budget",
+};
+
+export interface SkinProfile {
+  skinType: SkinType;
+  goals: Goal[];
+  /** What the person wants to spend on skincare a month. */
+  budget: Budget;
+}
+
 export interface SkinState {
   products: Product[];
   /** Product ids ticked off, by local day and routine. */
@@ -58,6 +95,10 @@ export interface SkinState {
   checkins: CheckIn[];
   /** True while the example products and entries are still in. */
   sample: boolean;
+  /** True once the welcome and skin quiz are finished or skipped. */
+  onboarded?: boolean;
+  /** The skin quiz answers; absent when the quiz was skipped. */
+  profile?: SkinProfile;
 }
 
 export const emptyState: SkinState = { products: [], done: {}, checkins: [], sample: false };
@@ -184,6 +225,38 @@ export function saveProduct(
     ? state.products.map((p) => (p.id === product.id ? product : p))
     : [...state.products, product];
   return { ok: true, state: { ...state, products }, value: product };
+}
+
+/** True until the welcome and skin quiz are finished or skipped; the app opens on them. */
+export function needsWelcome(state: SkinState): boolean {
+  return !state.onboarded;
+}
+
+/** Saves the skin quiz: a skin type, at least one goal and a budget. */
+export function saveProfile(
+  state: SkinState,
+  input: { skinType: SkinType | null; goals: readonly Goal[]; budget: Budget | null },
+): SaveResult<SkinProfile> {
+  if (!input.skinType) return { ok: false, error: "Choose your skin type." };
+  const goals = GOALS.filter((g) => input.goals.includes(g));
+  if (goals.length === 0) return { ok: false, error: "Choose at least one goal." };
+  if (!input.budget) return { ok: false, error: "Choose a monthly budget." };
+  const profile: SkinProfile = { skinType: input.skinType, goals, budget: input.budget };
+  return { ok: true, state: { ...state, onboarded: true, profile }, value: profile };
+}
+
+/** Opens the app without answers; the quiz stays available from Home. */
+export function skipQuiz(state: SkinState): SkinState {
+  return { ...state, onboarded: true };
+}
+
+/** Removes the example products and entries, keeping the person's quiz answers. */
+export function clearExamples(state: SkinState): SkinState {
+  return {
+    ...emptyState,
+    ...(state.onboarded ? { onboarded: true } : {}),
+    ...(state.profile ? { profile: state.profile } : {}),
+  };
 }
 
 /** A product from Rose AI's library, as the phone receives it. */

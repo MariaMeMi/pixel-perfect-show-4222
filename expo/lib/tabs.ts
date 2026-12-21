@@ -10,17 +10,16 @@ interface TabEntry {
   web: string;
 }
 
-// The one list both tab layouts draw from. Today is the routine; it is what the app is opened for.
+// The one list both tab layouts draw from. Home is the routine; History holds skin checks and products.
 export const TABS: TabEntry[] = [
-  { name: "index", title: "Today", sf: { default: "drop", selected: "drop.fill" }, md: "water_drop", web: "water_drop" },
-  { name: "diary", title: "Diary", sf: { default: "calendar", selected: "calendar" }, md: "calendar_today", web: "calendar_today" },
-  { name: "shelf", title: "Shelf", sf: { default: "books.vertical", selected: "books.vertical.fill" }, md: "shelves", web: "shelves" },
+  { name: "index", title: "Home", sf: { default: "house", selected: "house.fill" }, md: "home", web: "home" },
+  { name: "history", title: "History", sf: { default: "clock", selected: "clock.fill" }, md: "schedule", web: "schedule" },
 ];
 
 export const tabAction: TabAction = {
-  title: "Skin check-in",
-  sf: "plus",
-  md: "add",
-  web: "add",
-  href: "/checkin",
+  title: "Scan",
+  sf: "viewfinder",
+  md: "center_focus_weak",
+  web: "center_focus_weak",
+  href: "/scan",
 };

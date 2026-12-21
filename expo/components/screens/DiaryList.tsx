@@ -1,15 +1,14 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { TabActionFab } from "@/components/tab-action";
 import { MonthGrid } from "@/components/ui/MonthGrid";
 import { readable } from "@/lib/layout";
 import { photoUri } from "@/lib/photo";
 import { type CheckIn, CONCERN_LABEL, dayKey, FEEL_LABEL, streak } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { useTabPadding } from "@/lib/tab-padding";
-import { tabAction } from "@/lib/tabs";
 import { hairline, space, useThemeColors } from "@/lib/theme";
 
 const fromKey = (key: string) => {
@@ -17,7 +16,8 @@ const fromKey = (key: string) => {
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 };
 
-export default function DiaryScreen() {
+/** History's skin checks: the month at a glance and each day's check-in. `top` is History's title and switch. */
+export function DiaryList({ top }: { top: ReactNode }) {
   const { state } = useStore();
   const c = useThemeColors();
   const pad = useTabPadding();
@@ -38,10 +38,8 @@ export default function DiaryScreen() {
 
   const header = (
     <View>
+      {top}
       <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset }]}>
-        <Text accessibilityRole="header" className="text-[34px] font-extrabold text-foreground" style={{ lineHeight: 41, letterSpacing: -0.8 }}>
-          Diary
-        </Text>
         <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
           {run > 0 ? `${run} ${run === 1 ? "day" : "days"} of routine in a row` : "Finish a routine to start a run"}
         </Text>
@@ -80,7 +78,6 @@ export default function DiaryScreen() {
         renderItem={({ item, index }) => <Entry entry={item} first={index === 0} onPress={() => open(item.day)} />}
         contentContainerStyle={{ paddingTop: pad.top, paddingBottom: pad.bottom }}
       />
-      <TabActionFab action={tabAction} />
     </View>
   );
 

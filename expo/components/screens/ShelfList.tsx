@@ -1,16 +1,18 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
+import type { ReactNode } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
-import { emptyState, PRODUCT_TYPES, type Product, TYPE_LABEL } from "@/lib/skin";
+import { clearExamples as withoutExamples, PRODUCT_TYPES, type Product, TYPE_LABEL } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useTabPadding } from "@/lib/tab-padding";
 import { depth, hairline, radius, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
-export default function ShelfScreen() {
+/** History's products: the shelf that feeds the routines. `top` is History's title and switch. */
+export function ShelfList({ top }: { top: ReactNode }) {
   const { state, update } = useStore();
   const c = useThemeColors();
   const scheme = useAppColorScheme();
@@ -22,20 +24,15 @@ export default function ShelfScreen() {
 
   const clearExamples = () => {
     const before = state;
-    update(() => emptyState);
+    update(withoutExamples);
     toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => update(() => before) } });
   };
 
   const title = (
-    <View style={[readable, { flexDirection: "row", alignItems: "flex-end", paddingTop: space.inset, marginBottom: space.inset }]}>
-      <View style={{ flex: 1 }}>
-        <Text accessibilityRole="header" className="text-[34px] font-extrabold text-foreground" style={{ lineHeight: 41, letterSpacing: -0.8 }}>
-          Shelf
-        </Text>
-        <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
-          {products.length === 1 ? "1 product" : `${products.length} products`} in your routines
-        </Text>
-      </View>
+    <View style={[readable, { flexDirection: "row", alignItems: "center", paddingTop: space.inset, marginBottom: space.inset }]}>
+      <Text className="flex-1 text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
+        {products.length === 1 ? "1 product" : `${products.length} products`} in your routines
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add a product"
@@ -73,7 +70,7 @@ export default function ShelfScreen() {
       className="flex-1 bg-background"
       data={products}
       keyExtractor={(p) => p.id}
-      ListHeaderComponent={<>{title}{library}</>}
+      ListHeaderComponent={<><View style={{ marginHorizontal: -space.inset }}>{top}</View>{title}{library}</>}
       ListFooterComponent={footer}
       ListEmptyComponent={
         <View style={[readable, { gap: space.item, paddingTop: space.group }]}>

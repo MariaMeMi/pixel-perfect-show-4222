@@ -12,7 +12,8 @@ import { readable } from "@/lib/layout";
 import {
   dayKey,
   dayStatus,
-  emptyState,
+  clearExamples as withoutExamples,
+  GOAL_LABEL,
   isRoutineComplete,
   isStepDone,
   lastSevenDays,
@@ -30,6 +31,7 @@ import { type RoutineColors, routineColors, space } from "@/lib/theme";
 
 const ART = { am: require("../../assets/bottle-am.jpg"), pm: require("../../assets/bottle-pm.jpg") };
 const NAME = { am: "Morning", pm: "Evening" } as const;
+const GREETING = { am: "Good morning", pm: "Good evening" } as const;
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 export default function TodayScreen() {
@@ -56,7 +58,7 @@ export default function TodayScreen() {
 
   const clearExamples = () => {
     const before = state;
-    update(() => emptyState);
+    update(withoutExamples);
     toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => update(() => before) } });
   };
 
@@ -70,7 +72,7 @@ export default function TodayScreen() {
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             contentPosition="right bottom"
-            accessibilityLabel="An amber glass dropper bottle"
+            accessibilityLabel="A rose glass dropper bottle"
           />
           <LinearGradient colors={[c.clear, c.ground]} style={styles.artFade} pointerEvents="none" />
           <View style={[readable, { paddingHorizontal: space.margin }]}>
@@ -81,12 +83,28 @@ export default function TodayScreen() {
               accessibilityRole="header"
               style={{ color: c.ink, fontSize: 44, lineHeight: 52, fontWeight: "800", letterSpacing: -1.2 }}
             >
-              {NAME[period]}
+              {GREETING[period]}
             </Text>
           </View>
         </View>
 
         <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset }]}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/welcome")}
+            className="active:opacity-60"
+            style={{ minHeight: 44, justifyContent: "center", marginBottom: space.stack }}
+          >
+            <Text style={{ color: c.soft, fontSize: 15, lineHeight: 20 }}>
+              {state.profile ? (
+                <>
+                  Your focus: <Text style={{ color: c.ink, fontWeight: "700" }}>{state.profile.goals.map((g) => GOAL_LABEL[g]).join(" · ")}</Text>
+                </>
+              ) : (
+                <Text style={{ color: c.ink, fontWeight: "700" }}>Take the skin quiz to set your focus</Text>
+              )}
+            </Text>
+          </Pressable>
           <PeriodSwitch value={period} onChange={setPeriod} c={c} />
 
           <View style={{ flexDirection: "row", marginTop: space.group }} accessibilityLabel="The last seven days">
