@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Exact Match Screen",
+    "slug": "pb2561c6f626e4ed699293a5012b43626",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pb2561c6f626e4ed699293a5012b43626",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.exactmatchscreen.rz7bgn"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.exactmatchscreen.rz7bgn"
+    }
+  }
+}
