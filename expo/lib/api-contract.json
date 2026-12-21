@@ -95,7 +95,7 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/catalog-product.ts": "sha256:ab5c7b2f53d4d17416d19b43b9d20e449c54b1e80693b898cea948c3fc316812",
+    "src/lib/api-schemas/catalog-product.ts": "sha256:246760370a95ab4192093b8f7d042745d46710817d75b6ba38c442b3fb25346c",
     "src/lib/plus.server.ts": "sha256:80ce7e1698e8b93ce09966b9697d8f3f37b1db40713a6980fd0a0736e6e4e7e1",
     "src/lib/pro/pricing.ts": "sha256:2441d7cd68839215449702f4c9356a7a0bc5ebf5d77bc9ee64583bcd5015c4fc",
     "src/lib/pro/pro.server.ts": "sha256:b4ab3754a956df4436ee21c8c9a26194239e035814c10e20ca74d343b27cc7cd",
