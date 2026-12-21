@@ -33,6 +33,10 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "consent": {
+            "type": "boolean",
+            "const": true
+          },
           "image": {
             "type": "string",
             "maxLength": 900000,
@@ -65,6 +69,7 @@
           }
         },
         "required": [
+          "consent",
           "image"
         ]
       },
@@ -231,7 +236,7 @@
     "src/routes/api/public/account.ts": "sha256:8a74999bcbcd2a198230456ec373b3e1ce4471df16300dfefac72bd9367df63d",
     "src/routes/api/public/catalog-products.ts": "sha256:973ea4725415de2f3a0d600619df0b0301cd3571a5229aa1a5964b56af527849",
     "src/routes/api/public/payments/webhook.ts": "sha256:b45b263951961cd41e85fbae39d166f230ad9eeb300846bd17c95258dce3c746",
-    "src/routes/api/public/skin-scan.ts": "sha256:34ce4dec1cfd314b9cb5b3c81fe1126ca7bc01be1c3b100758fe02960517cf0c",
+    "src/routes/api/public/skin-scan.ts": "sha256:cee7873d1150459c8b4a136191b2957b5df8ee198c6c8cc0eb496394b6acea08",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

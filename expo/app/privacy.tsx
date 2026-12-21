@@ -16,7 +16,7 @@ const SECTIONS = [
   },
   {
     title: "Skin scans",
-    body: "When you scan, your selfie, skin type and goals are sent to our AI provider to be read once. The selfie is not stored on our servers and is not used to identify you. We count how many scans each account makes so the service stays fair.",
+    body: "A scan only runs after you agree on the scan screen. Your selfie, skin type and goals are then sent through our AI service provider, Lovable, to OpenAI to be read once. The selfie is not stored on our servers and is not used to identify you. We count how many scans each account makes so the service stays fair. You can switch your agreement off again on the scan screen.",
   },
   {
     title: "Product library",
@@ -24,7 +24,7 @@ const SECTIONS = [
   },
   {
     title: "Deleting your data",
-    body: "You can delete your account at any time under Account. Scans, check-ins and products can each be deleted where you see them.",
+    body: "You can delete your account at any time under Account. If you use Rose AI with the same email, that account is deleted too. Scans, check-ins and products can each be deleted where you see them.",
   },
 ] as const;
 

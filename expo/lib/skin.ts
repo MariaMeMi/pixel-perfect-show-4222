@@ -114,7 +114,7 @@ export interface SkinState {
   /** Product ids ticked off, by local day and routine. */
   done: Record<string, { am: string[]; pm: string[] }>;
   checkins: CheckIn[];
-  /** True while the example products and entries are still in. */
+  /** True on phones that still hold the example products and entries earlier versions opened with. */
   sample: boolean;
   /** True once the welcome and skin quiz are finished or skipped. */
   onboarded?: boolean;
@@ -122,6 +122,8 @@ export interface SkinState {
   profile?: SkinProfile;
   /** Face scans, newest first. Absent until the first one. */
   scans?: SkinScan[];
+  /** When the person agreed to their selfie being sent to the outside AI service; absent until they do. */
+  scanConsent?: string;
 }
 
 export const emptyState: SkinState = { products: [], done: {}, checkins: [], sample: false };
@@ -280,7 +282,19 @@ export function clearExamples(state: SkinState): SkinState {
     ...(state.onboarded ? { onboarded: true } : {}),
     ...(state.profile ? { profile: state.profile } : {}),
     ...(state.scans ? { scans: state.scans } : {}),
+    ...(state.scanConsent ? { scanConsent: state.scanConsent } : {}),
   };
+}
+
+/** True once the person has agreed to their selfie being sent for a scan. */
+export function hasScanConsent(state: SkinState): boolean {
+  return Boolean(state.scanConsent);
+}
+
+/** Records or withdraws the person's agreement to send selfies for scans. */
+export function setScanConsent(state: SkinState, agreed: boolean, now: Date): SkinState {
+  const { scanConsent: _was, ...rest } = state;
+  return agreed ? { ...rest, scanConsent: now.toISOString() } : rest;
 }
 
 /** Face scans, newest first. */
@@ -351,50 +365,4 @@ export function addFromLibrary(state: SkinState, item: LibraryItem): SkinState {
 
 export function deleteProduct(state: SkinState, id: string): SkinState {
   return { ...state, products: state.products.filter((p) => p.id !== id) };
-}
-
-/** Example products and three weeks of entries, so nothing opens empty; cleared in one action. */
-export function sampleState(today: Date): SkinState {
-  const products: Product[] = [
-    { id: "s-cleanser", name: "Gentle Gel Cleanser", brand: "Norra", type: "cleanser", am: true, pm: true },
-    { id: "s-vitc", name: "Vitamin C 10% Serum", brand: "Lumen Lab", type: "serum", am: true, pm: false },
-    { id: "s-cream", name: "Barrier Cream", brand: "Norra", type: "moisturiser", am: true, pm: true },
-    { id: "s-spf", name: "Daily Fluid SPF 50", brand: "Solis", type: "spf", am: true, pm: false },
-    { id: "s-retinal", name: "Retinal 0.05% Night Serum", brand: "Lumen Lab", type: "treatment", am: false, pm: true },
-    { id: "s-oil", name: "Squalane Oil", brand: "Field Notes", type: "oil", am: false, pm: true },
-  ];
-  const am = routineFor(products, "am").map((p) => p.id);
-  const pm = routineFor(products, "pm").map((p) => p.id);
-  const done: SkinState["done"] = {};
-  // Off days and half-done evenings, as a real three weeks would have.
-  const skipped = new Set([6, 12, 13, 19]);
-  const halfEvening = new Set([3, 9, 16]);
-  for (let back = 21; back >= 1; back -= 1) {
-    if (skipped.has(back)) continue;
-    done[dayKey(addDays(today, -back))] = { am, pm: halfEvening.has(back) ? pm.slice(0, 2) : pm };
-  }
-  // Today is already part-way through.
-  done[dayKey(today)] = { am: am.slice(0, 2), pm: [] };
-
-  const entries: [back: number, feel: number, concerns: Concern[], note: string][] = [
-    [1, 4, ["calm"], "Barely any tightness after cleansing."],
-    [2, 4, ["calm"], ""],
-    [4, 3, ["dry"], "Heating on all day. Cheeks felt dry by evening."],
-    [5, 3, ["dry", "tight"], ""],
-    [7, 2, ["breakout"], "Two spots on my chin. Skipped the retinal."],
-    [8, 3, ["breakout", "oily"], ""],
-    [10, 4, ["calm"], "Good skin day."],
-    [11, 4, [], ""],
-    [14, 3, ["dull"], "Late night, looked tired."],
-    [15, 2, ["tight", "redness"], "First week on the retinal. A bit much."],
-    [17, 3, ["dry"], ""],
-    [20, 3, ["oily"], "Started the new routine."],
-  ];
-  const checkins: CheckIn[] = entries.map(([back, feel, concerns, note]) => ({
-    day: dayKey(addDays(today, -back)),
-    feel,
-    concerns,
-    note,
-  }));
-  return { products, done, checkins, sample: true };
 }

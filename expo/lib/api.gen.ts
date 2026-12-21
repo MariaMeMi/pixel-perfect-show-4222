@@ -43,6 +43,7 @@ export function deleteAccount(): Promise<DeleteAccountOutput> {
 }
 
 export interface ScanSkinInput {
+  consent: true;
   image: string;
   skinType?: "oily" | "dry" | "combination" | "normal" | "sensitive";
   /**

@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { type Period, periodForHour, sampleState, type SkinState } from "./skin";
+import { emptyState, type Period, periodForHour, type SkinState } from "./skin";
 
 const KEY = "roseaskin.state.v1";
 
@@ -19,8 +19,8 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  // The first frame draws the example data; what was saved replaces it a moment later.
-  const [state, setState] = useState<SkinState>(() => sampleState(new Date()));
+  // A new person starts with nothing in the app; what was saved replaces this a moment later.
+  const [state, setState] = useState<SkinState>(emptyState);
   const [period, setPeriod] = useState<Period>(() => periodForHour(new Date().getHours()));
   const loaded = useRef(false);
   const [ready, setReady] = useState(false);

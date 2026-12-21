@@ -6,12 +6,13 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ModalTop } from "@/components/ModalTop";
+import { Toggle } from "@/components/native";
 import { requestMessage } from "@/lib/account";
 import { ApiError, scanSkin } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { removePhoto, scanCameraAvailable, takeScanPhoto } from "@/lib/photo";
-import { saveScan, type SkinScan } from "@/lib/skin";
+import { hasScanConsent, saveScan, setScanConsent, type SkinScan } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -30,6 +31,7 @@ export default function SkinScanScreen() {
   const [shot, setShot] = useState<Shot | null>(null);
   const [scanning, setScanning] = useState(false);
   const [slow, setSlow] = useState(false);
+  const agreed = hasScanConsent(state);
   const [problem, setProblem] = useState(
     scanCameraAvailable ? "" : "Skin scans aren't in this version of the app yet. Update the app to scan.",
   );
@@ -45,6 +47,7 @@ export default function SkinScanScreen() {
     setScanning(true);
     try {
       const result = await scanSkin({
+        consent: true,
         image: picture.dataUrl,
         ...(state.profile ? { skinType: state.profile.skinType, goals: state.profile.goals } : {}),
       });
@@ -68,6 +71,7 @@ export default function SkinScanScreen() {
   };
 
   const takeSelfie = async () => {
+    if (!agreed) return;
     const result = await takeScanPhoto();
     if (result.status === "taken") {
       if (shot?.photo) removePhoto(shot.photo);
@@ -127,8 +131,17 @@ export default function SkinScanScreen() {
           <View className="bg-secondary" style={{ borderRadius: radius.hero, padding: space.margin, marginTop: space.group, gap: space.item }}>
             <SymbolView {...symbolProps("lock")} size={24} tintColor={c.primary} />
             <Text className="text-[17px] text-secondary-foreground" style={{ lineHeight: 22 }}>
-              Your selfie is sent to be read once and isn't kept. The result is saved on this phone.
+              To score your skin, your selfie, skin type and goals are sent to OpenAI, an outside AI service, and read once. We don't keep
+              the selfie on our servers. The result is saved on this phone.
             </Text>
+            <Toggle
+              label="I agree to send my selfie to be read"
+              value={agreed}
+              onChange={(next) => update((s) => setScanConsent(s, next, new Date()))}
+            />
+            <Pressable accessibilityRole="link" onPress={() => router.push("/privacy")} className="min-h-[44px] justify-center active:opacity-60">
+              <Text className="text-[15px] font-semibold text-primary">How RoseaSkin handles your data</Text>
+            </Pressable>
           </View>
 
           {problem ? (
@@ -141,7 +154,7 @@ export default function SkinScanScreen() {
             <View className="bg-muted" style={{ minHeight: 52, borderRadius: 26, marginTop: space.group }} />
           ) : session ? (
             <View style={{ marginTop: space.group, gap: space.stack }}>
-              {shot && problem ? (
+              {shot && problem && agreed ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => read(shot)}
@@ -152,20 +165,25 @@ export default function SkinScanScreen() {
               ) : null}
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !scanCameraAvailable }}
-                disabled={!scanCameraAvailable}
+                accessibilityState={{ disabled: !scanCameraAvailable || !agreed }}
+                disabled={!scanCameraAvailable || !agreed}
                 onPress={takeSelfie}
                 className={
                   shot && problem
                     ? "min-h-[52px] items-center justify-center rounded-full bg-secondary active:opacity-80"
                     : "min-h-[52px] items-center justify-center rounded-full bg-primary active:opacity-80"
                 }
-                style={{ opacity: scanCameraAvailable ? 1 : 0.5 }}
+                style={{ opacity: scanCameraAvailable && agreed ? 1 : 0.5 }}
               >
                 <Text className={shot && problem ? "text-[17px] font-bold text-secondary-foreground" : "text-[17px] font-bold text-primary-foreground"}>
                   {shot ? "Take a new selfie" : "Take a selfie"}
                 </Text>
               </Pressable>
+              {agreed ? null : (
+                <Text className="text-[13px] text-muted-foreground" style={{ lineHeight: 18, textAlign: "center" }}>
+                  Turn on the switch above to scan. You can turn it off again at any time.
+                </Text>
+              )}
             </View>
           ) : (
             <View style={{ marginTop: space.group, gap: space.stack }}>

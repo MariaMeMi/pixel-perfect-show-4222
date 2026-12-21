@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AnalyzeRouteImport } from './routes/analyze'
 import { Route as BotoxRouteImport } from './routes/botox'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -84,6 +85,11 @@ const AnalyzeRoute = AnalyzeRouteImport.update({
 const BotoxRoute = BotoxRouteImport.update({
   id: '/botox',
   path: '/botox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -371,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analyze': typeof AnalyzeRoute
   '/botox': typeof BotoxRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/join': typeof JoinRoute
   '/journey': typeof JourneyRoute
   '/learn': typeof LearnRoute
@@ -429,6 +436,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analyze': typeof AnalyzeRoute
   '/botox': typeof BotoxRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/join': typeof JoinRoute
   '/journey': typeof JourneyRoute
   '/learn': typeof LearnRoute
@@ -489,6 +497,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/analyze': typeof AnalyzeRoute
   '/botox': typeof BotoxRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/join': typeof JoinRoute
   '/journey': typeof JourneyRoute
   '/learn': typeof LearnRoute
@@ -549,6 +558,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analyze'
     | '/botox'
+    | '/delete-account'
     | '/join'
     | '/journey'
     | '/learn'
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analyze'
     | '/botox'
+    | '/delete-account'
     | '/join'
     | '/journey'
     | '/learn'
@@ -666,6 +677,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/analyze'
     | '/botox'
+    | '/delete-account'
     | '/join'
     | '/journey'
     | '/learn'
@@ -726,6 +738,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AnalyzeRoute: typeof AnalyzeRoute
   BotoxRoute: typeof BotoxRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   JoinRoute: typeof JoinRoute
   JourneyRoute: typeof JourneyRoute
   LearnRoute: typeof LearnRoute
@@ -798,6 +811,13 @@ declare module '@tanstack/react-router' {
       path: '/botox'
       fullPath: '/botox'
       preLoaderRoute: typeof BotoxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -1224,6 +1244,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AnalyzeRoute: AnalyzeRoute,
   BotoxRoute: BotoxRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   JoinRoute: JoinRoute,
   JourneyRoute: JourneyRoute,
   LearnRoute: LearnRoute,

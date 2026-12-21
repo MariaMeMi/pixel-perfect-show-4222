@@ -8,9 +8,7 @@
         "description": "Skincare that fits your skin, starting with a selfie.\n\nScan your face and get a skin score out of 100, plus a short list of things to try this week. Each scan and its score is kept so you can look back later.\n\nTake the skin quiz to set your focus. Choose as many goals as you like, and skip anything you would rather not answer.\n\nBuild your shelf. Browse the product library from Rose AI, tap a product to add it, or add your own. Note what each one is and when you use it.\n\nCheck in on how your skin feels. Add a note and a photo, and your daily entries build into a diary you can scroll through.\n\nYour data stays in your control. You can read how it is handled inside the app, sign out at any time, and delete your account permanently.\n\nDownload RoseaSkin and start learning what your skin needs.",
         "keywords": [
           "selfie",
-          "acne",
           "facial",
-          "dermatology",
           "tracker",
           "diary",
           "products",
@@ -18,7 +16,9 @@
           "care",
           "beauty",
           "analysis",
-          "journal"
+          "journal",
+          "glow",
+          "hydration"
         ],
         "promoText": ""
       }

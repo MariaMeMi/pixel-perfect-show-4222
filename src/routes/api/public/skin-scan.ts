@@ -53,6 +53,8 @@ export const Route = createFileRoute("/api/public/skin-scan")({
       apiPost({
         name: "scanSkin",
         input: z.object({
+          // The person's own yes to sending this selfie to the outside AI service; the phone asks before the camera opens.
+          consent: z.literal(true),
           image: z.string().max(900_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/),
           skinType: z.enum(SCAN_SKIN_TYPES).optional(),
           goals: z.array(z.enum(SCAN_GOALS)).max(6).optional(),

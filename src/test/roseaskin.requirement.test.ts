@@ -22,7 +22,8 @@ import {
   saveCheckIn,
   saveProfile,
   saveProduct,
-  sampleState,
+  setScanConsent,
+  hasScanConsent,
   skipQuiz,
   type SkinState,
   streak,
@@ -100,13 +101,6 @@ describe("A person can save a daily skin check-in with a note", () => {
     expect(checkInFor(second.state, "2026-12-21")?.feel).toBe(5);
   });
 
-  it("The example data opens with today's morning routine part-way through", () => {
-    const today = new Date(2026, 11, 21);
-    const state = sampleState(today);
-    const { done, total } = progress(state, dayKey(today), "am");
-    expect(done).toBeGreaterThan(0);
-    expect(done).toBeLessThan(total);
-  });
 });
 
 // The library feed's database rows, standing in for Rose AI's product table.
@@ -233,7 +227,7 @@ describe("Products from the Rose AI library can be added to the shelf", () => {
 
 describe("A new person answers a short skin quiz before the app opens", () => {
   it("Someone opening the app for the first time is sent to the welcome and quiz", () => {
-    expect(needsWelcome(sampleState(new Date(2026, 11, 21)))).toBe(true);
+    expect(needsWelcome(emptyState)).toBe(true);
   });
 
   it("A person who answers skin type, goals and budget gets into the app with those answers kept", () => {
@@ -266,7 +260,7 @@ describe("A new person answers a short skin quiz before the app opens", () => {
   });
 
   it("Clearing the example products keeps the person's quiz answers", () => {
-    const answered = saveProfile(sampleState(new Date(2026, 11, 21)), { skinType: "normal", goals: ["firmness"], budget: "under100" });
+    const answered = saveProfile(add({ ...emptyState, sample: true }, "s-cleanser", "Gentle Gel Cleanser", "cleanser", true, true), { skinType: "normal", goals: ["firmness"], budget: "under100" });
     expect(answered.ok).toBe(true);
     if (!answered.ok) return;
     const cleared = clearExamples(answered.state);
@@ -278,7 +272,7 @@ describe("A new person answers a short skin quiz before the app opens", () => {
 
 const SELFIE = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
 
-async function scanFace(token?: string) {
+async function scanFace(token?: string, agreed = true) {
   process.env["SUPABASE_URL"] = "https://example.invalid";
   process.env["SUPABASE_PUBLISHABLE_KEY"] = "test-key";
   const { Route } = await import("../routes/api/public/skin-scan");
@@ -287,7 +281,7 @@ async function scanFace(token?: string) {
     request: new Request("https://app.invalid/api/public/skin-scan", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ image: SELFIE, skinType: "dry", goals: ["hydration"] }),
+      body: JSON.stringify({ ...(agreed ? { consent: true } : {}), image: SELFIE, skinType: "dry", goals: ["hydration"] }),
     }),
   });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
@@ -309,6 +303,22 @@ describe("A signed-in person can scan their face for a skin score", () => {
     const { status } = await scanFace();
     expect(status).toBe(401);
     expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A signed-in person who hasn't agreed to send their selfie gets no scan, and the selfie isn't read", async () => {
+    scanWorld.allowed = true;
+    scanWorld.calls = 0;
+    const { status } = await scanFace(SIGNED_IN, false);
+    expect(status).toBe(400);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A person's agreement to send selfies is remembered, and can be withdrawn", () => {
+    const agreed = setScanConsent(emptyState, true, new Date(2026, 11, 21));
+    expect(hasScanConsent(emptyState)).toBe(false);
+    expect(hasScanConsent(agreed)).toBe(true);
+    expect(hasScanConsent(clearExamples(agreed))).toBe(true);
+    expect(hasScanConsent(setScanConsent(agreed, false, new Date(2026, 11, 22)))).toBe(false);
   });
 
   it("A signed-in person gets a skin score that is the average of the five areas", async () => {
@@ -362,7 +372,7 @@ describe("A signed-in person can scan their face for a skin score", () => {
   });
 
   it("Clearing the example products keeps the person's own scans", () => {
-    const state = saveScan(sampleState(new Date(2026, 11, 21)), scan("a", "2026-12-20T09:00:00.000Z", 68));
+    const state = saveScan({ ...emptyState, sample: true }, scan("a", "2026-12-20T09:00:00.000Z", 68));
     expect(scansOf(clearExamples(state)).map((s) => s.id)).toEqual(["a"]);
   });
 });
