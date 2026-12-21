@@ -10,39 +10,41 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
+// RoseaSkin: an amber dropper bottle and its printed label. Today is amber glass by day and bottle-brown at night;
+// product names are set heavy like label type, and things settle like a drop landing.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f7f7f7",
+    foreground: "#1a1206",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#1a1206",
+    primary: "#8f4a00",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#ecebe9",
+    secondaryForeground: "#1a1206",
+    muted: "#ecebe9",
+    mutedForeground: "#665e53",
+    destructive: "#c4121f",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e3e2e0",
+    input: "#ecebe9",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#120a03",
+    foreground: "#f7ebda",
+    card: "#1f140a",
+    cardForeground: "#f7ebda",
+    primary: "#f5b637",
+    primaryForeground: "#1a1206",
+    secondary: "#2b1e12",
+    secondaryForeground: "#f7ebda",
+    muted: "#2b1e12",
+    mutedForeground: "#b5a48d",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0705",
+    border: "#3a2b1c",
+    input: "#2b1e12",
   },
 } as const;
 
@@ -88,3 +90,30 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// Today's ground follows the routine, not the phone's appearance: lit amber glass in the morning, the bottle in shade at night.
+const routinePalette = {
+  am: { ground: "#f5b637", ink: "#1f1305", soft: "#5c3a00", line: "rgba(31,19,5,0.16)", fill: "rgba(31,19,5,0.09)", clear: "rgba(245,182,55,0)" },
+  pm: { ground: "#190b02", ink: "#f8ecd9", soft: "#c4a57c", line: "rgba(248,236,217,0.16)", fill: "rgba(248,236,217,0.10)", clear: "rgba(25,11,2,0)" },
+} as const;
+
+export type RoutineColors = (typeof routinePalette)["am" | "pm"];
+
+export function routineColors(period: "am" | "pm"): RoutineColors {
+  return routinePalette[period];
+}
+
+// Depth for what floats or holds the main thing: a faint ring of the ink and one low, close shadow; a lighter ring alone in the dark.
+export function depth(scheme: ColorScheme) {
+  return scheme === "dark"
+    ? { borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.10)" }
+    : {
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: "rgba(26,18,6,0.07)",
+        shadowColor: "#1a1206",
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 3 },
+        elevation: 2,
+      };
+}

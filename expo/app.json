@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Exact Match Screen",
+    "name": "RoseaSkin",
     "slug": "pb2561c6f626e4ed699293a5012b43626",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -24,7 +24,15 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RoseaSkin uses the camera so you can add a photo of your skin to a check-in and compare days.",
+          "microphonePermission": false,
+          "photosPermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.exactmatchscreen.rz7bgn"

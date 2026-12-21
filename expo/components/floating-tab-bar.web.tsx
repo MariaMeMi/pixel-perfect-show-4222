@@ -29,7 +29,8 @@ export function FloatingTabBar({
   emitter,
   navigateToTab,
   action,
-}: BottomTabBarProps & { action?: TabAction }) {
+  ground,
+}: BottomTabBarProps & { action?: TabAction; ground?: string }) {
   const colors = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const insets = useSafeAreaInsets();
@@ -67,7 +68,7 @@ export function FloatingTabBar({
             right: 0,
             bottom: 0,
             height: BAR_HEIGHT + BAR_GAP * 2 + insets.bottom + 28,
-            backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 62%)`,
+            backgroundImage: `linear-gradient(to bottom, transparent, ${ground ?? colors.background} 62%)`,
           } as object
         }
       />

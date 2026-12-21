@@ -1,0 +1,259 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SymbolView } from "expo-symbols";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+
+import { TabActionFab } from "@/components/tab-action";
+import { useToast } from "@/components/ui/Toast";
+import { success, tick } from "@/lib/haptics";
+import { readable } from "@/lib/layout";
+import {
+  dayKey,
+  dayStatus,
+  emptyState,
+  isRoutineComplete,
+  isStepDone,
+  lastSevenDays,
+  type Period,
+  routineFor,
+  streak,
+  toggleStep,
+  TYPE_LABEL,
+} from "@/lib/skin";
+import { useStore } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
+import { useTabPadding } from "@/lib/tab-padding";
+import { tabAction } from "@/lib/tabs";
+import { type RoutineColors, routineColors, space } from "@/lib/theme";
+
+const ART = { am: require("../../assets/bottle-am.jpg"), pm: require("../../assets/bottle-pm.jpg") };
+const NAME = { am: "Morning", pm: "Evening" } as const;
+const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+
+export default function TodayScreen() {
+  const { state, update, period, setPeriod } = useStore();
+  const toast = useToast();
+  const focused = useIsFocused();
+  const pad = useTabPadding(true);
+  const { width } = useWindowDimensions();
+  const c = routineColors(period);
+  const today = new Date();
+  const day = dayKey(today);
+  const steps = routineFor(state.products, period);
+  const complete = isRoutineComplete(state, day, period);
+  const run = streak(state, today);
+  // The picture keeps its shape on a phone and stops growing on a tablet.
+  const artHeight = Math.min(Math.round(width * 0.7), 360) + pad.top;
+
+  const toggle = (id: string) => {
+    const next = toggleStep(state, day, period, id);
+    if (isRoutineComplete(next, day, period) && !complete) success();
+    else tick();
+    update((s) => toggleStep(s, day, period, id));
+  };
+
+  const clearExamples = () => {
+    const before = state;
+    update(() => emptyState);
+    toast.show({ message: "Examples cleared", action: { label: "Undo", onPress: () => update(() => before) } });
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.ground }}>
+      {focused ? <StatusBar style={period === "pm" ? "light" : "dark"} /> : null}
+      <ScrollView contentContainerStyle={{ paddingBottom: pad.bottom }}>
+        <View style={{ height: artHeight, justifyContent: "flex-end" }}>
+          <Image
+            source={ART[period]}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            contentPosition="right bottom"
+            accessibilityLabel="An amber glass dropper bottle"
+          />
+          <LinearGradient colors={[c.clear, c.ground]} style={styles.artFade} pointerEvents="none" />
+          <View style={[readable, { paddingHorizontal: space.margin }]}>
+            <Text style={{ color: c.soft, fontSize: 15, lineHeight: 20, fontWeight: "600" }}>
+              {today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+            </Text>
+            <Text
+              accessibilityRole="header"
+              style={{ color: c.ink, fontSize: 44, lineHeight: 52, fontWeight: "800", letterSpacing: -1.2 }}
+            >
+              {NAME[period]}
+            </Text>
+          </View>
+        </View>
+
+        <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset }]}>
+          <PeriodSwitch value={period} onChange={setPeriod} c={c} />
+
+          <View style={{ flexDirection: "row", marginTop: space.group }} accessibilityLabel="The last seven days">
+            {lastSevenDays(today).map((d) => (
+              <DayMark key={dayKey(d)} date={d} status={dayStatus(state, dayKey(d))} isToday={dayKey(d) === day} c={c} />
+            ))}
+          </View>
+
+          <View style={{ marginTop: space.group }}>
+            {steps.length === 0 ? (
+              <View style={{ gap: space.item, paddingVertical: space.inset }}>
+                <Text style={{ color: c.ink, fontSize: 22, lineHeight: 28, fontWeight: "700" }}>
+                  Your {NAME[period].toLowerCase()} routine starts with one product.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: "/product", params: { period } })}
+                  className="active:opacity-80"
+                  style={[styles.button, { backgroundColor: c.ink }]}
+                >
+                  <Text style={{ color: c.ground, fontSize: 17, fontWeight: "700" }}>Add a product</Text>
+                </Pressable>
+              </View>
+            ) : (
+              steps.map((p, i) => {
+                const done = isStepDone(state, day, period, p.id);
+                return (
+                  <Pressable
+                    key={p.id}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: done }}
+                    accessibilityLabel={`Step ${i + 1}, ${p.name}, ${TYPE_LABEL[p.type]}`}
+                    onPress={() => toggle(p.id)}
+                    className="active:opacity-60"
+                    style={[styles.step, i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.line } : null]}
+                  >
+                    <Text style={[styles.number, { color: done ? c.soft : c.ink }]}>{String(i + 1).padStart(2, "0")}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={{
+                          color: done ? c.soft : c.ink,
+                          fontSize: 20,
+                          lineHeight: 25,
+                          fontWeight: "700",
+                          letterSpacing: -0.3,
+                          textDecorationLine: done ? "line-through" : "none",
+                        }}
+                      >
+                        {p.name}
+                      </Text>
+                      <Text style={{ color: c.soft, fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: 0.6 }}>
+                        {TYPE_LABEL[p.type].toUpperCase()}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.tick,
+                        done ? { backgroundColor: c.ink } : { borderWidth: 2, borderColor: c.ink, opacity: 0.45 },
+                      ]}
+                    >
+                      {done ? <SymbolView {...symbolProps("checkmark", { weight: "bold" })} size={18} tintColor={c.ground} /> : null}
+                    </View>
+                  </Pressable>
+                );
+              })
+            )}
+          </View>
+
+          {complete ? (
+            <View style={[styles.ending, { backgroundColor: c.fill }]}>
+              <Text style={{ color: c.ink, fontSize: 28, lineHeight: 34, fontWeight: "800", letterSpacing: -0.6 }}>
+                {NAME[period]} done.
+              </Text>
+              <Text style={{ color: c.soft, fontSize: 17, lineHeight: 22 }}>
+                {run > 1 ? `${run} days in a row.` : "That's day one."} How does your skin feel?
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/checkin")}
+                className="active:opacity-80"
+                style={[styles.button, { backgroundColor: c.ink, marginTop: space.stack }]}
+              >
+                <Text style={{ color: c.ground, fontSize: 17, fontWeight: "700" }}>Check in</Text>
+              </Pressable>
+              <Text style={{ color: c.soft, fontSize: 13, fontWeight: "800", letterSpacing: 2.4, marginTop: space.item }}>
+                ROSEASKIN
+              </Text>
+            </View>
+          ) : null}
+
+          {state.sample ? (
+            <View style={{ flexDirection: "row", alignItems: "center", marginTop: space.group }}>
+              <Text style={{ flex: 1, color: c.soft, fontSize: 15, lineHeight: 20 }}>Example routine and entries</Text>
+              <Pressable accessibilityRole="button" onPress={clearExamples} className="active:opacity-60" style={styles.textButton}>
+                <Text style={{ color: c.ink, fontSize: 15, fontWeight: "700" }}>Clear examples</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+      <TabActionFab action={tabAction} />
+    </View>
+  );
+}
+
+function PeriodSwitch({ value, onChange, c }: { value: Period; onChange: (p: Period) => void; c: RoutineColors }) {
+  return (
+    <View accessibilityRole="tablist" style={[styles.switch, { backgroundColor: c.fill }]}>
+      {(["am", "pm"] as const).map((p) => {
+        const selected = p === value;
+        return (
+          <Pressable
+            key={p}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => {
+              if (!selected) tick();
+              onChange(p);
+            }}
+            style={[styles.segment, selected ? { backgroundColor: c.ink } : null]}
+          >
+            <SymbolView {...symbolProps(p === "am" ? "sun.max.fill" : "moon.fill")} size={18} tintColor={selected ? c.ground : c.ink} />
+            <Text style={{ color: selected ? c.ground : c.ink, fontSize: 15, fontWeight: "700" }}>{NAME[p]}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function DayMark({ date, status, isToday, c }: { date: Date; status: "full" | "part" | "none"; isToday: boolean; c: RoutineColors }) {
+  const said = status === "full" ? "both routines done" : status === "part" ? "partly done" : "nothing logged";
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${date.toLocaleDateString(undefined, { weekday: "long" })}, ${said}`}
+      style={{ flex: 1, alignItems: "center", gap: space.stack }}
+    >
+      <Text style={{ color: isToday ? c.ink : c.soft, fontSize: 13, fontWeight: isToday ? "800" : "600" }}>
+        {WEEKDAYS[date.getDay()]}
+      </Text>
+      <View
+        style={[
+          styles.day,
+          status === "full" ? { backgroundColor: c.ink } : { backgroundColor: c.fill },
+          isToday && status !== "full" ? { borderWidth: 2, borderColor: c.ink } : null,
+        ]}
+      >
+        {status === "full" ? (
+          <SymbolView {...symbolProps("checkmark", { weight: "bold" })} size={15} tintColor={c.ground} />
+        ) : status === "part" ? (
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.ink }} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  artFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 72 },
+  switch: { flexDirection: "row", borderRadius: 26, padding: 4 },
+  segment: { flex: 1, minHeight: 44, borderRadius: 22, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  day: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  step: { flexDirection: "row", alignItems: "center", gap: space.inset, minHeight: 72, paddingVertical: space.item },
+  number: { width: 30, fontSize: 15, fontWeight: "800", fontVariant: ["tabular-nums"], letterSpacing: 0.5 },
+  tick: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  ending: { marginTop: space.group, borderRadius: 28, padding: space.margin, gap: space.inline },
+  button: { minHeight: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", paddingHorizontal: space.margin },
+  textButton: { minHeight: 44, justifyContent: "center", paddingLeft: space.item },
+});

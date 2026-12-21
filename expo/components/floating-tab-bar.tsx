@@ -9,7 +9,7 @@ export function useTabBarClearance(): number {
 
 /** The floating tab bar is Quick view only; the phones use `NativeTabs`. */
 export function FloatingTabBar(
-  _props: BottomTabBarProps & { action?: TabAction },
+  _props: BottomTabBarProps & { action?: TabAction; ground?: string },
 ) {
   return null;
 }

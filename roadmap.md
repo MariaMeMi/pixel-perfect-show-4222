@@ -33,3 +33,6 @@
 - [x] Remove AI usage limits for Mary's own account (testing)
 
 - [x] Add optional selfie comments with existing trigger choices, preserve them through results, and show them in Progress; save/readback tests and phone/desktop checks passed.
+
+- [x] RoseaSkin phone app (separate from Rose AI, no rosacea focus): morning/evening routine to tick off, daily skin check-in with note and optional photo, diary calendar, product shelf, all kept on the phone; 10 rule tests pass and the full flow was checked in Quick view. Not checked on a real iPhone or Android phone; taking a photo was not exercised.
+- [ ] RoseaSkin in the App Store and Google Play: needs Mary's paid Apple and Google developer accounts.
