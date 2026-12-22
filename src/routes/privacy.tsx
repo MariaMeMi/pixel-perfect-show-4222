@@ -14,6 +14,8 @@ export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
 });
 
+const CONTACT_EMAIL = "mariamitina.v@gmail.com";
+
 const SECTIONS: [string, string][] = [
   [
     "Photos",
@@ -60,6 +62,10 @@ const SECTIONS: [string, string][] = [
     "You can delete your account yourself at any time: in Rose AI under Profile, or in RoseaSkin under Account. One account covers both apps, so deleting it in one removes it from the other. This removes your sign-in, your saved conversations with Rosie and any photos you allowed us to store.",
   ],
   [
+    "Contact",
+    "For privacy questions, or to ask us to delete your account or data, write to us at:",
+  ],
+  [
     "Not medical advice",
     "Rose AI is an educational wellness tool. It does not diagnose conditions and doesn't replace a qualified medical professional.",
   ],
@@ -90,6 +96,11 @@ function PrivacyPage() {
             <Link to="/delete-account" className="inline-block text-sm text-primary underline underline-offset-4">
               How to delete your account
             </Link>
+          ) : null}
+          {title === "Contact" ? (
+            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block text-sm text-primary underline underline-offset-4">
+              {CONTACT_EMAIL}
+            </a>
           ) : null}
         </section>
       ))}

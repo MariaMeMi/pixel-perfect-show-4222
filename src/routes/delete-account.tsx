@@ -15,6 +15,8 @@ export const Route = createFileRoute("/delete-account")({
 });
 
 // The steps name the buttons as they are labelled in each app; keep them in step with those screens.
+const CONTACT_EMAIL = "mariamitina.v@gmail.com";
+
 const SECTIONS: [string, string][] = [
   [
     "In the RoseaSkin app",
@@ -32,6 +34,10 @@ const SECTIONS: [string, string][] = [
     "What is not deleted",
     "Routines, check-ins and scan results in RoseaSkin are kept only on your phone: remove the app to erase them. Readings and history in Rose AI are kept only in your browser: Profile has buttons to delete them. Records of past payments are kept.",
   ],
+  [
+    "Contact",
+    "For privacy questions, or to ask us to delete your account or data, write to us at:",
+  ],
 ];
 
 function DeleteAccountPage() {
@@ -48,6 +54,11 @@ function DeleteAccountPage() {
         <section key={title} className="surface space-y-2 p-5">
           <h2 className="text-lg text-foreground">{title}</h2>
           <p className="text-sm leading-relaxed text-secondary-foreground">{body}</p>
+          {title === "Contact" ? (
+            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block text-sm text-primary underline underline-offset-4">
+              {CONTACT_EMAIL}
+            </a>
+          ) : null}
         </section>
       ))}
       <Link to="/privacy" className="inline-block text-sm text-primary underline underline-offset-4">

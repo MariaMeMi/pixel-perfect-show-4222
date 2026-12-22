@@ -26,6 +26,10 @@ const SECTIONS = [
     title: "Deleting your data",
     body: "You can delete your account at any time under Account. If you use Rose AI with the same email, that account is deleted too. Scans, check-ins and products can each be deleted where you see them.",
   },
+  {
+    title: "Contact",
+    body: "For privacy questions, or to ask us to delete your account or data, write to mariamitina.v@gmail.com.",
+  },
 ] as const;
 
 export default function PrivacyScreen() {
@@ -49,7 +53,7 @@ export default function PrivacyScreen() {
             <Text className="text-[17px] font-bold text-foreground" style={{ lineHeight: 22 }}>
               {s.title}
             </Text>
-            <Text className="text-[17px] text-muted-foreground" style={{ lineHeight: 24 }}>
+            <Text selectable className="text-[17px] text-muted-foreground" style={{ lineHeight: 24 }}>
               {s.body}
             </Text>
           </View>
