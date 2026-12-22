@@ -42,6 +42,10 @@ const SECTIONS: [string, string][] = [
     "A skin scan in RoseaSkin needs an account and runs only after you agree on the scan screen. Your selfie, skin type and goals are then sent through our AI service provider, Lovable, to OpenAI to be read once. We do not store the selfie on our servers and do not use it to identify you. We count how many scans each account makes so the service stays fair.",
   ],
   [
+    "RoseaSkin product checks",
+    "Checking a product in RoseaSkin needs an account. A barcode is looked up in Open Beauty Facts, a public product database, which receives only the barcode number. The ingredient list, or your photo of it, is then sent with your skin type through Lovable to OpenAI to be read once. We do not store the photo. Results are kept on your phone.",
+  ],
+  [
     "Accounts",
     "An account holds your email address and a password we cannot read. If you sign in with Google or Apple, they confirm your email address to us. Rose AI and RoseaSkin use the same accounts, so one email works in both. To keep you signed in, Rose AI saves your sign-in in your browser and RoseaSkin saves it in your phone's secure storage.",
   ],

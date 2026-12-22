@@ -1442,5 +1442,7 @@
   "What is not deleted": "Что не удаляется",
   "Routines, check-ins and scan results in RoseaSkin are kept only on your phone: remove the app to erase them. Readings and history in Rose AI are kept only in your browser: Profile has buttons to delete them. Records of past payments are kept.": "Программы ухода, отметки и результаты сканирования в RoseaSkin хранятся только на вашем телефоне — чтобы стереть их, удалите приложение. Результаты анализа и история в Rose AI хранятся только в вашем браузере — удалить их можно в разделе «Профиль». Сведения о прошлых платежах сохраняются.",
   "Contact": "Контакты",
-  "For privacy questions, or to ask us to delete your account or data, write to us at:": "По вопросам конфиденциальности или чтобы попросить удалить ваш аккаунт или данные, напишите нам:"
+  "For privacy questions, or to ask us to delete your account or data, write to us at:": "По вопросам конфиденциальности или чтобы попросить удалить ваш аккаунт или данные, напишите нам:",
+  "RoseaSkin product checks": "Проверка средств в RoseaSkin",
+  "Checking a product in RoseaSkin needs an account. A barcode is looked up in Open Beauty Facts, a public product database, which receives only the barcode number. The ingredient list, or your photo of it, is then sent with your skin type through Lovable to OpenAI to be read once. We do not store the photo. Results are kept on your phone.": "Для проверки средства в RoseaSkin нужен аккаунт. Штрихкод ищется в Open Beauty Facts — открытой базе косметики, которая получает только номер штрихкода. Затем состав или его фотография вместе с вашим типом кожи передаётся через Lovable в OpenAI и анализируется один раз. Фотографию мы не храним. Результаты остаются на вашем телефоне."
 }

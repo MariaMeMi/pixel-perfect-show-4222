@@ -47,6 +47,24 @@ export default function ScanScreen() {
 
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Check a product"
+          onPress={() => router.replace("/product-check")}
+          className="bg-card active:opacity-80"
+          style={{ borderRadius: radius.hero, padding: space.margin, minHeight: 124, justifyContent: "space-between", gap: space.inset }}
+        >
+          <SymbolView {...symbolProps("barcode.viewfinder")} size={30} tintColor={c.primary} />
+          <View>
+            <Text className="text-[22px] font-extrabold text-card-foreground" style={{ lineHeight: 28 }}>
+              Check a product
+            </Text>
+            <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20 }}>
+              Scan the barcode or the ingredient list to see what's inside.
+            </Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Daily check-in"
           onPress={() => router.replace("/checkin")}
           className="bg-secondary active:opacity-80"

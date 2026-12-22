@@ -69,7 +69,16 @@ export type ScanPhotoResult =
   | { status: "unavailable" };
 
 /** Takes a selfie for a skin scan and shrinks it, so it sends quickly. */
-export async function takeScanPhoto(): Promise<ScanPhotoResult> {
+export function takeScanPhoto(): Promise<ScanPhotoResult> {
+  return takeSmallPhoto({ front: true, width: 1024, keep: true });
+}
+
+/** Photographs a product's ingredient list with the back camera. The photo is sent to be read and not kept. */
+export function takeLabelPhoto(): Promise<ScanPhotoResult> {
+  return takeSmallPhoto({ front: false, width: 1400, keep: false });
+}
+
+async function takeSmallPhoto({ front, width, keep }: { front: boolean; width: number; keep: boolean }): Promise<ScanPhotoResult> {
   if (!scanCameraAvailable) return { status: "unavailable" };
   const ImagePicker = require("expo-image-picker") as typeof import("expo-image-picker");
   const Resizer = require("expo-image-manipulator") as typeof import("expo-image-manipulator");
@@ -80,19 +89,19 @@ export async function takeScanPhoto(): Promise<ScanPhotoResult> {
     }
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images"],
-      cameraType: ImagePicker.CameraType.front,
+      cameraType: front ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
       quality: 0.8,
     });
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return { status: "cancelled" };
-    const small = await Resizer.manipulateAsync(asset.uri, [{ resize: { width: 1024 } }], {
+    const small = await Resizer.manipulateAsync(asset.uri, [{ resize: { width } }], {
       compress: 0.6,
       format: Resizer.SaveFormat.JPEG,
       base64: true,
     });
     if (!small.base64) return { status: "unavailable" };
     const dataUrl = `data:image/jpeg;base64,${small.base64.replace(/^data:image\/\w+;base64,/, "")}`;
-    if (Platform.OS === "web") return { status: "taken", dataUrl };
+    if (Platform.OS === "web" || !keep) return { status: "taken", dataUrl };
     const name = `scan-${Date.now()}.jpg`;
     new File(small.uri).copy(new File(Paths.document, name));
     return { status: "taken", dataUrl, photo: name };
@@ -100,3 +109,6 @@ export async function takeScanPhoto(): Promise<ScanPhotoResult> {
     return { status: "unavailable" };
   }
 }
+
+// The live barcode camera is native too, and Quick view has no barcode reader: there people type the number.
+export const barcodeCameraAvailable = Platform.OS !== "web" && requireOptionalNativeModule("ExpoCamera") != null;

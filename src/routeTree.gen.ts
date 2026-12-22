@@ -53,6 +53,7 @@ import { Route as AuthenticatedClinicianSettingsRouteImport } from './routes/_au
 import { Route as AuthenticatedHairAdminRouteImport } from './routes/_authenticated/hair/admin'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicCatalogProductsRouteImport } from './routes/api/public/catalog-products'
+import { Route as ApiPublicProductCheckRouteImport } from './routes/api/public/product-check'
 import { Route as ApiPublicSkinScanRouteImport } from './routes/api/public/skin-scan'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as CommunityCategorySlugRouteImport } from './routes/community.category.$slug'
@@ -296,6 +297,11 @@ const ApiPublicCatalogProductsRoute =
     path: '/api/public/catalog-products',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProductCheckRoute = ApiPublicProductCheckRouteImport.update({
+  id: '/api/public/product-check',
+  path: '/api/public/product-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSkinScanRoute = ApiPublicSkinScanRouteImport.update({
   id: '/api/public/skin-scan',
   path: '/api/public/skin-scan',
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/hair/admin': typeof AuthenticatedHairAdminRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/product-check': typeof ApiPublicProductCheckRoute
   '/api/public/skin-scan': typeof ApiPublicSkinScanRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
@@ -476,6 +483,7 @@ export interface FileRoutesByTo {
   '/hair/admin': typeof AuthenticatedHairAdminRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/product-check': typeof ApiPublicProductCheckRoute
   '/api/public/skin-scan': typeof ApiPublicSkinScanRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
@@ -537,6 +545,7 @@ export interface FileRoutesById {
   '/_authenticated/hair/admin': typeof AuthenticatedHairAdminRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/catalog-products': typeof ApiPublicCatalogProductsRoute
+  '/api/public/product-check': typeof ApiPublicProductCheckRoute
   '/api/public/skin-scan': typeof ApiPublicSkinScanRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/community/category/$slug': typeof CommunityCategorySlugRoute
@@ -598,6 +607,7 @@ export interface FileRouteTypes {
     | '/hair/admin'
     | '/api/public/account'
     | '/api/public/catalog-products'
+    | '/api/public/product-check'
     | '/api/public/skin-scan'
     | '/api/public/version'
     | '/community/category/$slug'
@@ -657,6 +667,7 @@ export interface FileRouteTypes {
     | '/hair/admin'
     | '/api/public/account'
     | '/api/public/catalog-products'
+    | '/api/public/product-check'
     | '/api/public/skin-scan'
     | '/api/public/version'
     | '/community/category/$slug'
@@ -717,6 +728,7 @@ export interface FileRouteTypes {
     | '/_authenticated/hair/admin'
     | '/api/public/account'
     | '/api/public/catalog-products'
+    | '/api/public/product-check'
     | '/api/public/skin-scan'
     | '/api/public/version'
     | '/community/category/$slug'
@@ -769,6 +781,7 @@ export interface RootRouteChildren {
   CommunityIndexRoute: typeof CommunityIndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicCatalogProductsRoute: typeof ApiPublicCatalogProductsRoute
+  ApiPublicProductCheckRoute: typeof ApiPublicProductCheckRoute
   ApiPublicSkinScanRoute: typeof ApiPublicSkinScanRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   CommunityCategorySlugRoute: typeof CommunityCategorySlugRoute
@@ -1093,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCatalogProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/product-check': {
+      id: '/api/public/product-check'
+      path: '/api/public/product-check'
+      fullPath: '/api/public/product-check'
+      preLoaderRoute: typeof ApiPublicProductCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/skin-scan': {
       id: '/api/public/skin-scan'
       path: '/api/public/skin-scan'
@@ -1275,6 +1295,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityIndexRoute: CommunityIndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicCatalogProductsRoute: ApiPublicCatalogProductsRoute,
+  ApiPublicProductCheckRoute: ApiPublicProductCheckRoute,
   ApiPublicSkinScanRoute: ApiPublicSkinScanRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   CommunityCategorySlugRoute: CommunityCategorySlugRoute,

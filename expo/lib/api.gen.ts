@@ -35,6 +35,28 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CheckProductInput {
+  barcode?: string;
+  image?: string;
+  skinType?: "oily" | "dry" | "combination" | "normal" | "sensitive";
+}
+export interface CheckProductOutput {
+  productName: string;
+  brand: string;
+  summary: string;
+  total: number;
+  flaggedCount: number;
+  ingredients: {
+    name: string;
+    flag: "none" | "moderate" | "high" | "__unknown__";
+    reason: string;
+  }[];
+  source: "barcode" | "label" | "__unknown__";
+}
+export function checkProduct(input: CheckProductInput = {}): Promise<CheckProductOutput> {
+  return api.post<CheckProductOutput>(`/api/public/product-check`, input).then((data) => _knownEnums(data, {"props":{"ingredients":{"items":{"props":{"flag":{"enum":["none","moderate","high"]}}}},"source":{"enum":["barcode","label"]}}}) as CheckProductOutput);
+}
+
 export interface DeleteAccountOutput {
   ok: boolean;
 }

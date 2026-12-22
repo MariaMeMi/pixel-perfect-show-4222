@@ -2,6 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   addFromLibrary,
+  barcodeFrom,
+  checkVerdict,
+  ingredientsToShow,
+  type ProductCheck,
+  productChecksOf,
+  saveProductCheck,
   checkInFor,
   clearExamples,
   dayKey,
@@ -113,6 +119,15 @@ const libraryRows = vi.hoisted(() => ({
 // The face scan's stand-ins: who is signed in, whether they have scans left, and what the AI answers.
 const SIGNED_IN = "signed.in.token";
 const scanWorld = vi.hoisted(() => ({ reply: "", calls: 0, allowed: true }));
+// What the public barcode database answers in the product check tests.
+const barcodeWorld = vi.hoisted(() => ({ product: null as null | { product_name: string; brands: string; ingredients_text: string }, asked: [] as string[] }));
+vi.mock("@/lib/product-lookup.server", () => ({
+  lookUpBarcode: async (barcode: string) => {
+    barcodeWorld.asked.push(barcode);
+    const p = barcodeWorld.product;
+    return p ? { name: p.product_name, brand: p.brands, ingredients: p.ingredients_text } : null;
+  },
+}));
 
 vi.mock("@lovable.dev/ai-gateway", () => ({
   GatewayError: class GatewayError extends Error {},
@@ -391,5 +406,120 @@ describe("A signed-in person can scan their face for a skin score", () => {
   it("Clearing the example products keeps the person's own scans", () => {
     const state = saveScan({ ...emptyState, sample: true }, scan("a", "2026-12-20T09:00:00.000Z", 68));
     expect(scansOf(clearExamples(state)).map((s) => s.id)).toEqual(["a"]);
+  });
+});
+
+async function checkAProduct(body: Record<string, unknown>, token?: string) {
+  process.env["SUPABASE_URL"] = "https://example.invalid";
+  process.env["SUPABASE_PUBLISHABLE_KEY"] = "test-key";
+  const { Route } = await import("../routes/api/public/product-check");
+  const handlers = Route.options.server?.handlers as unknown as Record<string, (ctx: { request: Request }) => Promise<Response>>;
+  const response = await handlers["POST"]!({
+    request: new Request("https://app.invalid/api/public/product-check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    }),
+  });
+  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+}
+
+const ingredientReading = JSON.stringify({
+  readable: true,
+  product_name: "Name the AI made up",
+  summary: "A gentle cleanser with one fragrance ingredient.",
+  ingredients: [
+    { name: "Aqua", flag: "none", reason: "ignored" },
+    { name: "Glycerin", flag: "none", reason: "" },
+    { name: "Parfum", flag: "high", reason: "Fragrance can irritate skin." },
+    { name: "aqua", flag: "none", reason: "" },
+  ],
+});
+
+describe("A signed-in person can check a product's ingredients by barcode or a photo of the label", () => {
+  const KNOWN = { product_name: "Foaming Cleanser", brands: "Brand A", ingredients_text: "aqua, glycerin, parfum" };
+
+  it("Someone who isn't signed in can't check a product", async () => {
+    scanWorld.calls = 0;
+    const { status } = await checkAProduct({ barcode: "3337875597197" });
+    expect(status).toBe(401);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A signed-in person scanning a known barcode sees the product's name and which ingredients are worth a look", async () => {
+    scanWorld.allowed = true;
+    scanWorld.reply = ingredientReading;
+    barcodeWorld.product = KNOWN;
+    const { status, body } = await checkAProduct({ barcode: "3337875597197", skinType: "dry" }, SIGNED_IN);
+    expect(status).toBe(200);
+    expect(body["productName"]).toBe("Foaming Cleanser");
+    expect(body["brand"]).toBe("Brand A");
+    expect(body["total"]).toBe(3);
+    expect(body["flaggedCount"]).toBe(1);
+    expect(body["source"]).toBe("barcode");
+  });
+
+  it("A signed-in person scanning a barcode nobody knows is asked to photograph the ingredient list, and it doesn't use up a check", async () => {
+    scanWorld.calls = 0;
+    barcodeWorld.product = null;
+    const { status, body } = await checkAProduct({ barcode: "12345678" }, SIGNED_IN);
+    expect(status).toBe(404);
+    expect(body["error"]).toMatch(/Photograph its ingredient list/);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A signed-in person photographing the ingredient list gets the same check", async () => {
+    scanWorld.reply = ingredientReading;
+    const { status, body } = await checkAProduct({ image: SELFIE }, SIGNED_IN);
+    expect(status).toBe(200);
+    expect(body["source"]).toBe("label");
+    expect(body["flaggedCount"]).toBe(1);
+  });
+
+  it("A signed-in person whose photo shows no ingredient list is asked to try again", async () => {
+    scanWorld.reply = JSON.stringify({ readable: false, product_name: "", summary: "", ingredients: [] });
+    const { status, body } = await checkAProduct({ image: SELFIE }, SIGNED_IN);
+    expect(status).toBe(422);
+    expect(body["error"]).toMatch(/couldn't read an ingredient list/);
+  });
+
+  it("A person who has used up today's product checks is told to come back tomorrow, and nothing is read", async () => {
+    barcodeWorld.product = KNOWN;
+    scanWorld.allowed = false;
+    scanWorld.calls = 0;
+    const { status, body } = await checkAProduct({ barcode: "3337875597197" }, SIGNED_IN);
+    scanWorld.allowed = true;
+    expect(status).toBe(429);
+    expect(body["error"]).toMatch(/tomorrow/);
+    expect(scanWorld.calls).toBe(0);
+  });
+
+  it("A person typing a barcode with spaces is understood, and a number that is too short is refused", () => {
+    expect(barcodeFrom("3 337875 597197")).toBe("3337875597197");
+    expect(barcodeFrom("12345")).toBeNull();
+    expect(barcodeFrom("abc12345678")).toBeNull();
+  });
+
+  it("A checked product is kept on the phone with the ingredients worth a look listed first", () => {
+    const check: ProductCheck = {
+      id: "c1",
+      at: "2026-12-22T10:00:00.000Z",
+      productName: "Foaming Cleanser",
+      brand: "Brand A",
+      summary: "",
+      source: "barcode",
+      barcode: "3337875597197",
+      ingredients: [
+        { name: "Aqua", flag: "none", reason: "" },
+        { name: "Salicylic Acid", flag: "moderate", reason: "An exfoliating acid." },
+        { name: "Parfum", flag: "high", reason: "Fragrance can irritate skin." },
+      ],
+    };
+    const state = saveProductCheck(emptyState, check);
+    expect(productChecksOf(state).map((c) => c.id)).toEqual(["c1"]);
+    expect(checkVerdict(check)).toBe("2 of 3 ingredients to look at");
+    expect(ingredientsToShow(check).map((i) => i.name)).toEqual(["Parfum", "Salicylic Acid", "Aqua"]);
+    const again = saveProductCheck(state, { ...check, id: "c2", at: "2026-12-23T10:00:00.000Z" });
+    expect(productChecksOf(again).map((c) => c.id)).toEqual(["c2"]);
   });
 });

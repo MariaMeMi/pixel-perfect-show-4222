@@ -6,6 +6,8 @@ export const AI_LIMITS = {
   rosie: [{ max: 30, seconds: 86_400 }, { max: 300, seconds: 2_592_000 }],
   // RoseaSkin's face scan (phone app, signed-in only).
   skinscan: [{ max: 3, seconds: 86_400 }, { max: 40, seconds: 2_592_000 }],
+  // RoseaSkin's product ingredient check (phone app, signed-in only).
+  productcheck: [{ max: 10, seconds: 86_400 }, { max: 100, seconds: 2_592_000 }],
 } as const;
 
 // Stricter caps for callers without an account; features not listed here use AI_LIMITS for everyone.

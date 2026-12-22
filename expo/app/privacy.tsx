@@ -19,6 +19,10 @@ const SECTIONS = [
     body: "A scan only runs after you agree on the scan screen. Your selfie, skin type and goals are then sent through our AI service provider, Lovable, to OpenAI to be read once. The selfie is not stored on our servers and is not used to identify you. We count how many scans each account makes so the service stays fair. You can switch your agreement off again on the scan screen.",
   },
   {
+    title: "Product checks",
+    body: "Checking a product needs an account. A barcode is looked up in Open Beauty Facts, a public product database, which receives only the barcode number. The ingredient list, or your photo of it, is then sent with your skin type through Lovable to OpenAI to be read once. The photo is not stored. Results are kept on this phone.",
+  },
+  {
     title: "Product library",
     body: "Searching the product library sends what you type to our server to find matching products.",
   },

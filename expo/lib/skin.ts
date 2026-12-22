@@ -109,6 +109,22 @@ export interface SkinScan {
   photo?: string;
 }
 
+export type IngredientFlag = "none" | "moderate" | "high";
+
+/** A product's ingredient check, kept on the phone. */
+export interface ProductCheck {
+  id: string;
+  /** When it was checked, as an ISO date and time. */
+  at: string;
+  productName: string;
+  brand: string;
+  summary: string;
+  ingredients: { name: string; flag: IngredientFlag; reason: string }[];
+  /** Where the ingredient list came from. */
+  source: "barcode" | "label";
+  barcode?: string;
+}
+
 export interface SkinState {
   products: Product[];
   /** Product ids ticked off, by local day and routine. */
@@ -124,6 +140,8 @@ export interface SkinState {
   scans?: SkinScan[];
   /** When the person agreed to their selfie being sent to the outside AI service; absent until they do. */
   scanConsent?: string;
+  /** Product ingredient checks, newest first. Absent until the first one. */
+  productChecks?: ProductCheck[];
 }
 
 export const emptyState: SkinState = { products: [], done: {}, checkins: [], sample: false };
@@ -288,6 +306,7 @@ export function clearExamples(state: SkinState): SkinState {
     ...(state.profile ? { profile: state.profile } : {}),
     ...(state.scans ? { scans: state.scans } : {}),
     ...(state.scanConsent ? { scanConsent: state.scanConsent } : {}),
+    ...(state.productChecks ? { productChecks: state.productChecks } : {}),
   };
 }
 
@@ -345,6 +364,44 @@ export interface LibraryItem {
   brand: string;
   /** A kind this version of the app does not know arrives as any other text and is shelved as a treatment. */
   type: string;
+}
+
+/** The digits under a retail barcode (8 to 14 of them), or null when the text isn't one. Spaces and dashes are ignored. */
+export function barcodeFrom(text: string): string | null {
+  const digits = text.replace(/[\s-]/g, "");
+  return /^\d{8,14}$/.test(digits) ? digits : null;
+}
+
+const MAX_PRODUCT_CHECKS = 50;
+
+/** Product checks, newest first. */
+export function productChecksOf(state: SkinState): ProductCheck[] {
+  return state.productChecks ?? [];
+}
+
+/** Keeps a finished product check on the phone, newest first; a product checked again by barcode replaces its older check. */
+export function saveProductCheck(state: SkinState, check: ProductCheck): SkinState {
+  const others = productChecksOf(state).filter((c) => c.id !== check.id && !(check.barcode && c.barcode === check.barcode));
+  const productChecks = [...others, check].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, MAX_PRODUCT_CHECKS);
+  return { ...state, productChecks };
+}
+
+export function deleteProductCheck(state: SkinState, id: string): SkinState {
+  return { ...state, productChecks: productChecksOf(state).filter((c) => c.id !== id) };
+}
+
+/** A check's ingredients with the ones worth a look first, strongest first, each group in label order. */
+export function ingredientsToShow(check: ProductCheck): ProductCheck["ingredients"] {
+  const rank = { high: 0, moderate: 1, none: 2 } as const;
+  return check.ingredients.map((item, i) => ({ item, i })).sort((a, b) => rank[a.item.flag] - rank[b.item.flag] || a.i - b.i).map(({ item }) => item);
+}
+
+/** The one-line verdict shown for a product check. */
+export function checkVerdict(check: ProductCheck): string {
+  const flagged = check.ingredients.filter((i) => i.flag !== "none").length;
+  const total = check.ingredients.length;
+  if (flagged === 0) return `Nothing to flag in ${total} ingredient${total === 1 ? "" : "s"}`;
+  return `${flagged} of ${total} ingredient${total === 1 ? "" : "s"} to look at`;
 }
 
 export const libraryProductId = (libraryId: string) => `lib-${libraryId}`;

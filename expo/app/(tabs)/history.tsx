@@ -8,7 +8,7 @@ import { ScanList } from "@/components/screens/ScanList";
 import { ShelfList } from "@/components/screens/ShelfList";
 import { TabActionFab } from "@/components/tab-action";
 import { readable } from "@/lib/layout";
-import { scansOf } from "@/lib/skin";
+import { productChecksOf, scansOf } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { tabAction } from "@/lib/tabs";
 import { space } from "@/lib/theme";
@@ -29,7 +29,7 @@ export default function HistoryScreen() {
       </Text>
       <SegmentedControl<Section>
         options={[
-          { value: "scans", label: `Scans (${scansOf(state).length})` },
+          { value: "scans", label: `Scans (${scansOf(state).length + productChecksOf(state).length})` },
           { value: "skin", label: `Check-ins (${state.checkins.length})` },
           { value: "products", label: `Products (${state.products.length})` },
         ]}

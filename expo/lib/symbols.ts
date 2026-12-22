@@ -5,6 +5,7 @@ import { filledWeight, regularWeight } from "./symbolFill";
 // A plain SF name draws nothing on Android or web: SymbolView needs the Material Symbol name there.
 const material: Partial<Record<string, AndroidSymbol>> = {
   plus: "add",
+  "barcode.viewfinder": "barcode_scanner",
   "plus.circle": "add_circle",
   minus: "remove",
   "minus.circle": "remove_circle",
