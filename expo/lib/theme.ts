@@ -10,45 +10,45 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// RoseaSkin, in the palette Mary chose: deep teal for actions, dusty rose and blush pink for warmth, lavender as
-// the accent, on warm ivory. Today is blush pink by day and deep teal at night.
+// RoseaSkin, in the clinical look Mary chose: deep teal for actions on clean cool white and grey, with dusty rose
+// kept as the one small accent. Today is cool white by day and deep teal at night.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f4f2ed",
+    background: "#f4f5f7",
     foreground: "#1e2621",
     card: "#ffffff",
     cardForeground: "#1e2621",
     primary: "#315c5f",
     primaryForeground: "#ffffff",
-    secondary: "#f8dede",
+    secondary: "#e4eaeb",
     secondaryForeground: "#1e2621",
-    muted: "#e9e6df",
-    mutedForeground: "#56625c",
-    accent: "#e6e1f7",
-    accentForeground: "#4b3a8c",
+    muted: "#e6eaec",
+    mutedForeground: "#56626a",
+    accent: "#f6e4ea",
+    accentForeground: "#7a3f52",
     destructive: "#b3261e",
     destructiveForeground: "#ffffff",
-    border: "#e2dfd8",
-    input: "#e9e6df",
+    border: "#dde2e5",
+    input: "#e6eaec",
   },
   dark: {
-    background: "#141a17",
-    foreground: "#f4f2ed",
-    card: "#1e2621",
-    cardForeground: "#f4f2ed",
-    primary: "#dbaebc",
-    primaryForeground: "#1e2621",
-    secondary: "#2a3a3b",
-    secondaryForeground: "#f4f2ed",
-    muted: "#28312c",
-    mutedForeground: "#a9b3ae",
-    accent: "#3a3357",
-    accentForeground: "#dbd1f8",
+    background: "#12181a",
+    foreground: "#f4f5f7",
+    card: "#1b2326",
+    cardForeground: "#f4f5f7",
+    primary: "#86c0c4",
+    primaryForeground: "#0f1719",
+    secondary: "#253133",
+    secondaryForeground: "#f4f5f7",
+    muted: "#232c2f",
+    mutedForeground: "#a5b0b3",
+    accent: "#3a2a31",
+    accentForeground: "#dbaebc",
     destructive: "#ff8a80",
     destructiveForeground: "#1e2621",
-    border: "#36423d",
-    input: "#28312c",
+    border: "#334043",
+    input: "#232c2f",
   },
 } as const;
 
@@ -95,10 +95,10 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   dark: navigationTheme("dark", DarkTheme),
 };
 
-// Today's ground follows the routine, not the phone's appearance: blush pink in the morning, deep teal at night.
+// Today's ground follows the routine, not the phone's appearance: cool white in the morning, deep teal at night.
 const routinePalette = {
-  am: { ground: "#f8dede", ink: "#1e2621", soft: "#4f5d58", line: "rgba(30,38,33,0.14)", fill: "rgba(30,38,33,0.07)", clear: "rgba(248,222,222,0)" },
-  pm: { ground: "#315c5f", ink: "#f4f2ed", soft: "#d7dcd2", line: "rgba(244,242,237,0.20)", fill: "rgba(244,242,237,0.12)", clear: "rgba(49,92,95,0)" },
+  am: { ground: "#f4f5f7", ink: "#1e2621", soft: "#56626a", line: "rgba(30,38,33,0.12)", fill: "rgba(49,92,95,0.09)", clear: "rgba(244,245,247,0)" },
+  pm: { ground: "#315c5f", ink: "#f4f5f7", soft: "#d5dfe0", line: "rgba(244,242,237,0.20)", fill: "rgba(244,242,237,0.12)", clear: "rgba(49,92,95,0)" },
 } as const;
 
 export type RoutineColors = (typeof routinePalette)["am" | "pm"];
