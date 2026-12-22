@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +14,8 @@ import {
   GOAL_LABEL,
   GOALS,
   saveProfile,
+  scansOf,
+  shouldOfferFirstScan,
   SKIN_TYPE_LABEL,
   SKIN_TYPES,
   type SkinType,
@@ -24,20 +26,37 @@ import { symbolProps } from "@/lib/symbols";
 import { radius, routineColors, space, useThemeColors } from "@/lib/theme";
 
 const ART = require("../assets/bottle-am.jpg");
+const PHOTO_ART = require("../assets/bottle-pm.jpg");
 const QUESTIONS = ["What is your skin type?", "What do you want for your skin?", "What do you spend on skincare a month?"] as const;
 
 export default function WelcomeScreen() {
   const { state, update } = useStore();
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  // Step 0 is the welcome; 1 to 3 are the questions. Someone editing their answers starts at the first question.
+  // Step 0 is the welcome; 1 to 3 are the questions; 4 offers a new person their first skin photo.
+  // Someone editing their answers starts at the first question and is not offered the photo again.
   const [step, setStep] = useState(state.onboarded ? 1 : 0);
   const [skinType, setSkinType] = useState<SkinType | null>(state.profile?.skinType ?? null);
   const [goals, setGoals] = useState<Goal[]>(state.profile?.goals ?? []);
   const [budget, setBudget] = useState<Budget | null>(state.profile?.budget ?? null);
   const [error, setError] = useState("");
+  const [offerPhoto] = useState(() => shouldOfferFirstScan(state));
+  const openedScan = useRef(false);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
+
+  // Back from the scan with a result: the welcome is finished. Closed without one: the offer stays, with Not now.
+  const scanned = scansOf(state).length > 0;
+  useFocusEffect(
+    useCallback(() => {
+      if (openedScan.current && scanned) leave();
+    }, [scanned]),
+  );
+
+  const startScan = () => {
+    openedScan.current = true;
+    router.push("/skin-scan");
+  };
 
   const skip = () => {
     update(skipQuiz);
@@ -58,6 +77,7 @@ export default function WelcomeScreen() {
       const saved = saveProfile(s, input);
       return saved.ok ? saved.state : s;
     });
+    if (offerPhoto) return setStep(4);
     leave();
   };
 
@@ -90,6 +110,35 @@ export default function WelcomeScreen() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={skip} className="min-h-[44px] items-center justify-center active:opacity-60">
             <Text style={{ color: ground.ink, fontSize: 15, fontWeight: "600" }}>Skip for now</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  if (step === 4) {
+    const ground = routineColors("pm");
+    return (
+      <View style={{ flex: 1, backgroundColor: ground.ground }}>
+        <Image source={PHOTO_ART} style={{ flex: 1 }} contentFit="cover" contentPosition="right bottom" accessibilityLabel="A glass dropper bottle" />
+        <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.inset, gap: space.item }]}>
+          <Text style={{ color: ground.soft, fontSize: 13, fontWeight: "800", letterSpacing: 2.4 }}>LAST STEP</Text>
+          <Text accessibilityRole="header" style={{ color: ground.ink, fontSize: 36, lineHeight: 42, fontWeight: "800", letterSpacing: -1 }}>
+            Take your first skin photo
+          </Text>
+          <Text style={{ color: ground.soft, fontSize: 17, lineHeight: 24 }}>
+            One selfie gives you a skin score out of 100 and what to work on first. It needs a free account, and you choose before anything is sent.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={startScan}
+            className="min-h-[56px] items-center justify-center rounded-full active:opacity-80"
+            style={{ marginTop: space.inset, backgroundColor: ground.ink }}
+          >
+            <Text style={{ color: ground.ground, fontSize: 17, fontWeight: "700" }}>Take my photo</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={leave} className="min-h-[44px] items-center justify-center active:opacity-60">
+            <Text style={{ color: ground.ink, fontSize: 15, fontWeight: "600" }}>Not now</Text>
           </Pressable>
         </View>
       </View>
@@ -160,7 +209,7 @@ export default function WelcomeScreen() {
 
       <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: insets.bottom + space.inset }]}>
         <Pressable accessibilityRole="button" onPress={next} className="min-h-[56px] items-center justify-center rounded-full bg-primary active:opacity-80">
-          <Text className="text-[17px] font-bold text-primary-foreground">{step === 3 ? (state.onboarded ? "Save" : "Get started") : "Continue"}</Text>
+          <Text className="text-[17px] font-bold text-primary-foreground">{step === 3 ? (offerPhoto ? "Continue" : "Save") : "Continue"}</Text>
         </Pressable>
       </View>
     </View>

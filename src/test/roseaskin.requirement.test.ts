@@ -24,6 +24,7 @@ import {
   saveProduct,
   setScanConsent,
   hasScanConsent,
+  shouldOfferFirstScan,
   skipQuiz,
   type SkinState,
   streak,
@@ -294,6 +295,22 @@ const reading = (scores: number[]) =>
     areas: ["hydration", "texture", "tone", "clarity", "radiance"].map((key, i) => ({ key, score: scores[i], note: "Looks even." })),
     tips: ["Wear sunscreen every morning."],
   });
+
+describe("A new person is asked for a skin photo at the end of the welcome", () => {
+  it("A new person finishing the quiz is offered a first skin photo", () => {
+    expect(shouldOfferFirstScan(emptyState)).toBe(true);
+  });
+
+  it("A person changing their quiz answers later isn't asked for a photo again", () => {
+    const result = saveProfile(emptyState, { skinType: "dry", goals: ["hydration"], budget: "any" });
+    if (!result.ok) throw new Error(result.error);
+    expect(shouldOfferFirstScan(result.state)).toBe(false);
+  });
+
+  it("A person who skipped the welcome isn't asked for a photo when they answer the quiz later", () => {
+    expect(shouldOfferFirstScan(skipQuiz(emptyState))).toBe(false);
+  });
+});
 
 describe("A signed-in person can scan their face for a skin score", () => {
   const scan = (id: string, at: string, score: number): SkinScan => ({ id, at, score, summary: "", areas: [], tips: [] });

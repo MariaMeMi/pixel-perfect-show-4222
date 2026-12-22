@@ -270,6 +270,11 @@ export function saveProfile(
   return { ok: true, state: { ...state, onboarded: true, profile }, value: profile };
 }
 
+/** True when finishing the quiz should lead on to a first skin photo: only for a new person who has no scan yet. */
+export function shouldOfferFirstScan(state: SkinState): boolean {
+  return !state.onboarded && (state.scans ?? []).length === 0;
+}
+
 /** Opens the app without answers; the quiz stays available from Home. */
 export function skipQuiz(state: SkinState): SkinState {
   return { ...state, onboarded: true };
