@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   addFromLibrary,
+  applyRoutine,
   barcodeFrom,
   checkVerdict,
   ingredientsToShow,
@@ -521,5 +522,68 @@ describe("A signed-in person can check a product's ingredients by barcode or a p
     expect(ingredientsToShow(check).map((i) => i.name)).toEqual(["Parfum", "Salicylic Acid", "Aqua"]);
     const again = saveProductCheck(state, { ...check, id: "c2", at: "2026-12-23T10:00:00.000Z" });
     expect(productChecksOf(again).map((c) => c.id)).toEqual(["c2"]);
+  });
+});
+
+async function buildRoutine(answers: Record<string, unknown>) {
+  process.env["SUPABASE_URL"] = "https://example.invalid";
+  process.env["SUPABASE_PUBLISHABLE_KEY"] = "test-key";
+  const { Route } = await import("../routes/api/public/routine-suggestion");
+  const handlers = Route.options.server?.handlers as unknown as Record<string, (ctx: { request: Request }) => Promise<Response>>;
+  const url = `https://app.invalid/api/public/routine-suggestion?input=${encodeURIComponent(JSON.stringify(answers))}`;
+  const response = await handlers["GET"]!({ request: new Request(url) });
+  return { status: response.status, body: (await response.json()) as { morning: { name: string; type: string }[]; evening: { name: string; type: string }[] } };
+}
+
+describe("A person can have a morning and evening routine built from their quiz answers", () => {
+  const row = (n: number, name: string, category: string, extra: Record<string, unknown> = {}) => ({
+    id: `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`,
+    name,
+    brand: "Brand",
+    category,
+    verification_status: "verified",
+    normalized_key: name,
+    ...extra,
+  });
+  const library = [
+    row(1, "Gentle Wash", "cleanser", { price_tier: 1 }),
+    row(2, "Luxury Wash", "cleanser", { price_tier: 3 }),
+    row(3, "Light Gel Cream", "moisturizer", { price_tier: 1, concerns: ["light"] }),
+    row(4, "Rich Barrier Cream", "moisturizer", { price_tier: 1, concerns: ["rich", "dryness", "barrier"] }),
+    row(5, "Glow Serum", "antioxidant", { price_tier: 1 }),
+    row(6, "Firming Serum", "anti_aging", { price_tier: 1 }),
+    row(7, "Daily SPF 50", "sunscreen", { price_tier: 1 }),
+    row(8, "Unchecked SPF", "sunscreen", { price_tier: 1, verification_status: "pending" }),
+  ];
+
+  it("A person with dry skin who wants glow gets cleanser, serum, a rich moisturiser and sunscreen in the morning", async () => {
+    libraryRows.rows = library as never;
+    const { status, body } = await buildRoutine({ skinType: "dry", goals: ["glow"], budget: "under25" });
+    expect(status).toBe(200);
+    expect(body.morning.map((p) => p.name)).toEqual(["Gentle Wash", "Glow Serum", "Rich Barrier Cream", "Daily SPF 50"]);
+    expect(body.evening.map((p) => p.name)).toEqual(["Gentle Wash", "Rich Barrier Cream"]);
+  });
+
+  it("A person with oily skin who wants firmer skin gets a light moisturiser, and the firming serum in the evening only", async () => {
+    libraryRows.rows = library as never;
+    const { body } = await buildRoutine({ skinType: "oily", goals: ["firmness"], budget: "any" });
+    expect(body.morning.map((p) => p.name)).toEqual(["Gentle Wash", "Light Gel Cream", "Daily SPF 50"]);
+    expect(body.evening.map((p) => p.name)).toEqual(["Gentle Wash", "Firming Serum", "Light Gel Cream"]);
+  });
+
+  it("A person on the smallest budget isn't given the expensive cleanser, and never a product whose details are unchecked", async () => {
+    libraryRows.rows = [library[1], library[0], library[7]] as never;
+    const { body } = await buildRoutine({ skinType: "normal", goals: ["hydration"], budget: "under25" });
+    expect(body.morning.map((p) => p.name)).toEqual(["Gentle Wash"]);
+  });
+
+  it("Using a built routine adds its steps to morning and evening and keeps the person's own products", () => {
+    const mine = add(emptyState, "own", "My Night Oil", "oil", false, true);
+    const wash = { id: "w", name: "Gentle Wash", brand: "Brand", type: "cleanser" };
+    const spf = { id: "s", name: "Daily SPF 50", brand: "Brand", type: "spf" };
+    const state = applyRoutine(mine, { morning: [wash, spf], evening: [wash] });
+    expect(routineFor(state.products, "am").map((p) => p.name)).toEqual(["Gentle Wash", "Daily SPF 50"]);
+    expect(routineFor(state.products, "pm").map((p) => p.name)).toEqual(["Gentle Wash", "My Night Oil"]);
+    expect(applyRoutine(state, { morning: [wash, spf], evening: [wash] }).products).toHaveLength(3);
   });
 });

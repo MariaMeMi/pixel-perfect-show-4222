@@ -104,6 +104,7 @@ export default function RootLayout() {
                       <Stack.Screen name="skin-scan" options={{ presentation: "modal" }} />
                       <Stack.Screen name="scan-result" options={{ presentation: "modal" }} />
                       <Stack.Screen name="product-check" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="build-routine" options={{ presentation: "modal" }} />
                       <Stack.Screen name="product-result" options={{ presentation: "modal" }} />
                       <Stack.Screen name="sign-in" options={{ presentation: "modal" }} />
                       <Stack.Screen name="account" options={{ presentation: "modal" }} />

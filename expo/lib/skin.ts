@@ -425,6 +425,30 @@ export function addFromLibrary(state: SkinState, item: LibraryItem): SkinState {
   return result.ok ? result.state : state;
 }
 
+/**
+ * Puts a suggested routine on the shelf: each product joins the morning and evening routines it was suggested for.
+ * The person's own products stay, and a product already on the shelf keeps the routines it was in.
+ */
+export function applyRoutine(state: SkinState, routine: { morning: readonly LibraryItem[]; evening: readonly LibraryItem[] }): SkinState {
+  let next = state;
+  const all = [...routine.morning, ...routine.evening.filter((e) => !routine.morning.some((m) => m.id === e.id))];
+  for (const item of all) {
+    const id = libraryProductId(item.id);
+    const had = next.products.find((p) => p.id === id);
+    const type = (PRODUCT_TYPES as readonly string[]).includes(item.type) ? (item.type as ProductType) : "treatment";
+    const result = saveProduct(next, {
+      id,
+      name: had?.name ?? item.name,
+      brand: had?.brand ?? item.brand,
+      type: had?.type ?? type,
+      am: Boolean(had?.am) || routine.morning.some((m) => m.id === item.id),
+      pm: Boolean(had?.pm) || routine.evening.some((e) => e.id === item.id),
+    });
+    if (result.ok) next = result.state;
+  }
+  return next;
+}
+
 export function deleteProduct(state: SkinState, id: string): SkinState {
   return { ...state, products: state.products.filter((p) => p.id !== id) };
 }

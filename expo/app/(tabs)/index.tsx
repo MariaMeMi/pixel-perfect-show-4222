@@ -159,15 +159,23 @@ export default function TodayScreen() {
             {steps.length === 0 ? (
               <View style={{ gap: space.item, paddingVertical: space.inset }}>
                 <Text style={{ color: c.ink, fontSize: 22, lineHeight: 28, fontWeight: "700" }}>
-                  Your {NAME[period].toLowerCase()} routine starts with one product.
+                  No {NAME[period].toLowerCase()} routine yet. Let us build one for your skin, or add your own products.
                 </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/build-routine")}
+                  className="active:opacity-80"
+                  style={[styles.button, { backgroundColor: c.ink }]}
+                >
+                  <Text style={{ color: c.ground, fontSize: 17, fontWeight: "700" }}>Build my routine</Text>
+                </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: "/product", params: { period } })}
                   className="active:opacity-80"
-                  style={[styles.button, { backgroundColor: c.ink }]}
+                  style={[styles.button, { backgroundColor: c.fill }]}
                 >
-                  <Text style={{ color: c.ground, fontSize: 17, fontWeight: "700" }}>Add a product</Text>
+                  <Text style={{ color: c.ink, fontSize: 17, fontWeight: "700" }}>Add a product</Text>
                 </Pressable>
               </View>
             ) : (
@@ -214,6 +222,27 @@ export default function TodayScreen() {
               })
             )}
           </View>
+
+          {steps.length > 0 ? (
+            <View style={{ flexDirection: "row", gap: space.item, marginTop: space.inset }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/build-routine")}
+                className="active:opacity-80"
+                style={[styles.button, { flex: 1, backgroundColor: c.fill, paddingHorizontal: space.item }]}
+              >
+                <Text style={{ color: c.ink, fontSize: 15, fontWeight: "700" }}>Build my routine</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: "/product", params: { period } })}
+                className="active:opacity-80"
+                style={[styles.button, { flex: 1, backgroundColor: c.fill, paddingHorizontal: space.item }]}
+              >
+                <Text style={{ color: c.ink, fontSize: 15, fontWeight: "700" }}>Add a product</Text>
+              </Pressable>
+            </View>
+          ) : null}
 
           {complete ? (
             <View style={[styles.ending, { backgroundColor: c.fill }]}>

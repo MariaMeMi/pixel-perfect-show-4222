@@ -105,3 +105,31 @@ export interface SearchLibraryProductsOutput {
 export function searchLibraryProducts(input: SearchLibraryProductsInput = {}): Promise<SearchLibraryProductsOutput> {
   return api.get<SearchLibraryProductsOutput>(`/api/public/catalog-products` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"products":{"items":{"props":{"type":{"enum":["cleanser","toner","serum","treatment","moisturiser","spf","oil"]}}}}}}) as SearchLibraryProductsOutput);
 }
+
+export interface SuggestRoutineInput {
+  skinType: "oily" | "dry" | "combination" | "normal" | "sensitive";
+  /**
+   * @maxItems 6
+   */
+  goals: ("hydration" | "glow" | "evenTone" | "calm" | "breakouts" | "firmness")[];
+  budget: "under25" | "under50" | "under100" | "any";
+}
+export interface SuggestRoutineOutput {
+  morning: {
+    id: string;
+    name: string;
+    brand: string;
+    type: "cleanser" | "toner" | "serum" | "treatment" | "moisturiser" | "spf" | "oil" | "__unknown__";
+    checked: boolean;
+  }[];
+  evening: {
+    id: string;
+    name: string;
+    brand: string;
+    type: "cleanser" | "toner" | "serum" | "treatment" | "moisturiser" | "spf" | "oil" | "__unknown__";
+    checked: boolean;
+  }[];
+}
+export function suggestRoutine(input: SuggestRoutineInput): Promise<SuggestRoutineOutput> {
+  return api.get<SuggestRoutineOutput>(`/api/public/routine-suggestion` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"morning":{"items":{"props":{"type":{"enum":["cleanser","toner","serum","treatment","moisturiser","spf","oil"]}}}},"evening":{"items":{"props":{"type":{"enum":["cleanser","toner","serum","treatment","moisturiser","spf","oil"]}}}}}}) as SuggestRoutineOutput);
+}

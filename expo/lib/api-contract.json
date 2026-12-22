@@ -318,6 +318,153 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "suggestRoutine",
+      "method": "GET",
+      "path": "/api/public/routine-suggestion",
+      "file": "src/routes/api/public/routine-suggestion.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "skinType": {
+            "type": "string",
+            "enum": [
+              "oily",
+              "dry",
+              "combination",
+              "normal",
+              "sensitive"
+            ]
+          },
+          "goals": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hydration",
+                "glow",
+                "evenTone",
+                "calm",
+                "breakouts",
+                "firmness"
+              ]
+            }
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "under25",
+              "under50",
+              "under100",
+              "any"
+            ]
+          }
+        },
+        "required": [
+          "skinType",
+          "goals",
+          "budget"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "morning": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "cleanser",
+                    "toner",
+                    "serum",
+                    "treatment",
+                    "moisturiser",
+                    "spf",
+                    "oil"
+                  ]
+                },
+                "checked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "brand",
+                "type",
+                "checked"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evening": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "brand": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "cleanser",
+                    "toner",
+                    "serum",
+                    "treatment",
+                    "moisturiser",
+                    "spf",
+                    "oil"
+                  ]
+                },
+                "checked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "brand",
+                "type",
+                "checked"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "morning",
+          "evening"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -329,6 +476,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/catalog-product.ts": "sha256:246760370a95ab4192093b8f7d042745d46710817d75b6ba38c442b3fb25346c",
     "src/lib/api-schemas/product-check.ts": "sha256:3bf2facc60fd97d7014ccaa3644daeb054e788420e83b6157ce589158f8aaeeb",
+    "src/lib/api-schemas/routine-suggestion.ts": "sha256:c4b8ae7fd9141f8f959ad33fdb2a006c1d19699440e188cc093c9d4d1285e0cb",
     "src/lib/api-schemas/skin-scan.ts": "sha256:b9421103578819a202e4747a0d300cbbe1ae881502cd3aa9a0410bc34247d36d",
     "src/lib/plus.server.ts": "sha256:80ce7e1698e8b93ce09966b9697d8f3f37b1db40713a6980fd0a0736e6e4e7e1",
     "src/lib/pro/pricing.ts": "sha256:2441d7cd68839215449702f4c9356a7a0bc5ebf5d77bc9ee64583bcd5015c4fc",
@@ -341,6 +489,7 @@
     "src/routes/api/public/catalog-products.ts": "sha256:973ea4725415de2f3a0d600619df0b0301cd3571a5229aa1a5964b56af527849",
     "src/routes/api/public/payments/webhook.ts": "sha256:b45b263951961cd41e85fbae39d166f230ad9eeb300846bd17c95258dce3c746",
     "src/routes/api/public/product-check.ts": "sha256:d211ca9bca3261348ebafbb20678997d27d14d8fca32a0adf524d593f0f73f1f",
+    "src/routes/api/public/routine-suggestion.ts": "sha256:6d10ff945311a64b1d878a41b4a236b808c9909ee60e364d9011ca91ed760d54",
     "src/routes/api/public/skin-scan.ts": "sha256:cee7873d1150459c8b4a136191b2957b5df8ee198c6c8cc0eb496394b6acea08",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
