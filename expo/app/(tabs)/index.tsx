@@ -34,7 +34,7 @@ import { type RoutineColors, routineColors, space } from "@/lib/theme";
 
 const ART = { am: require("../../assets/bottle-am.jpg"), pm: require("../../assets/bottle-pm.jpg") };
 const NAME = { am: "Morning", pm: "Evening" } as const;
-const GREETING = { am: "Good morning", pm: "Good evening" } as const;
+const GREETING = { am: "Good morning, Beauty", pm: "Good evening, Beauty" } as const;
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 export default function TodayScreen() {
