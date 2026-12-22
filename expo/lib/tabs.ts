@@ -10,10 +10,11 @@ interface TabEntry {
   web: string;
 }
 
-// The one list both tab layouts draw from. Home is the routine; History holds skin checks and products.
+// The one list both tab layouts draw from. Home is the routine; History holds skin checks and products; You holds lists, routines and skin settings.
 export const TABS: TabEntry[] = [
   { name: "index", title: "Home", sf: { default: "house", selected: "house.fill" }, md: "home", web: "home" },
   { name: "history", title: "History", sf: { default: "clock", selected: "clock.fill" }, md: "schedule", web: "schedule" },
+  { name: "you", title: "You", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ];
 
 export const tabAction: TabAction = {

@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,7 +9,7 @@ import { requestMessage } from "@/lib/account";
 import { suggestRoutine, type SuggestRoutineOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { applyRoutine, BUDGET_LABEL, GOAL_LABEL, PRODUCT_TYPES, type ProductType, SKIN_TYPE_LABEL, TYPE_LABEL } from "@/lib/skin";
+import { applyRoutine, BUDGET_LABEL, GOAL_LABEL, PRODUCT_TYPES, type ProductType, ROUTINE_STARTERS, SKIN_TYPE_LABEL, starterAnswers, TYPE_LABEL } from "@/lib/skin";
 import { useStore } from "@/lib/store";
 import { hairline, radius, space, useThemeColors } from "@/lib/theme";
 
@@ -22,7 +22,10 @@ export default function BuildRoutineScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { state, update } = useStore();
-  const profile = state.profile;
+  const params = useLocalSearchParams<{ starter?: string }>();
+  const starter = ROUTINE_STARTERS.find((s) => s.key === params.starter && s.key !== "foryou");
+  // A goal starter builds from its own goals; otherwise the routine follows the person's quiz answers.
+  const profile = useMemo(() => (starter ? starterAnswers(state.profile, starter.key) : state.profile) ?? undefined, [starter, state.profile]);
   const [routine, setRoutine] = useState<SuggestRoutineOutput | null>(null);
   const [problem, setProblem] = useState("");
 
@@ -95,7 +98,7 @@ export default function BuildRoutineScreen() {
       >
         <ModalTop />
         <Text accessibilityRole="header" className="text-[28px] font-extrabold text-foreground" style={{ lineHeight: 34, letterSpacing: -0.6, marginTop: space.stack }}>
-          Your routine
+          {starter ? starter.title : "Your routine"}
         </Text>
 
         {!profile ? (
@@ -114,7 +117,7 @@ export default function BuildRoutineScreen() {
         ) : (
           <View style={{ marginTop: space.inset, gap: space.inset }}>
             <Text className="text-[17px] text-muted-foreground" style={{ lineHeight: 22 }}>
-              Picked for {SKIN_TYPE_LABEL[profile.skinType].name.toLowerCase()} skin, {profile.goals.map((g) => GOAL_LABEL[g].toLowerCase()).join(", ")} and{" "}
+              {starter ? `${starter.blurb} ` : ""}Picked for {SKIN_TYPE_LABEL[profile.skinType].name.toLowerCase()} skin, {profile.goals.map((g) => GOAL_LABEL[g].toLowerCase()).join(", ")} and{" "}
               {profile.budget === "any" ? "no set budget" : `a budget of ${BUDGET_LABEL[profile.budget].toLowerCase()} a month`}.
             </Text>
             {problem ? (

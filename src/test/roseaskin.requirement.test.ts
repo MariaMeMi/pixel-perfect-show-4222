@@ -2,6 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   addFromLibrary,
+  compareChecks,
+  comparedChecks,
+  deleteProduct,
+  deleteReview,
+  isSaved,
+  reviewFor,
+  reviewsOf,
+  ROUTINE_STARTERS,
+  savedOf,
+  saveReview,
+  setCompared,
+  starterAnswers,
+  toggleSaved,
   applyRoutine,
   barcodeFrom,
   checkVerdict,
@@ -585,5 +598,118 @@ describe("A person can have a morning and evening routine built from their quiz 
     expect(routineFor(state.products, "am").map((p) => p.name)).toEqual(["Gentle Wash", "Daily SPF 50"]);
     expect(routineFor(state.products, "pm").map((p) => p.name)).toEqual(["Gentle Wash", "My Night Oil"]);
     expect(applyRoutine(state, { morning: [wash, spf], evening: [wash] }).products).toHaveLength(3);
+  });
+
+  it("A person who skipped the quiz can start the Firm and restore routine and gets the firming serum in the evening", async () => {
+    libraryRows.rows = library as never;
+    const answers = starterAnswers(undefined, "firm");
+    expect(answers).toEqual({ skinType: "normal", goals: ["firmness"], budget: "any" });
+    const { status, body } = await buildRoutine({ ...answers });
+    expect(status).toBe(200);
+    expect(body.evening.map((p) => p.name)).toContain("Firming Serum");
+    expect(body.morning.map((p) => p.name)).not.toContain("Firming Serum");
+  });
+
+  it("A person who took the quiz keeps their own skin type and budget when they pick the Glow and even tone starter", async () => {
+    libraryRows.rows = library as never;
+    const answers = starterAnswers({ skinType: "dry", goals: ["calm"], budget: "under25" }, "bright");
+    expect(answers).toEqual({ skinType: "dry", goals: ["glow", "evenTone"], budget: "under25" });
+    const { body } = await buildRoutine({ ...answers });
+    expect(body.morning.map((p) => p.name)).toEqual(["Gentle Wash", "Glow Serum", "Rich Barrier Cream", "Daily SPF 50"]);
+  });
+
+  it("The Picked for you starter needs the quiz, and every other starter has at least one goal", () => {
+    expect(starterAnswers(undefined, "foryou")).toBeNull();
+    expect(starterAnswers(undefined, "nonsense")).toBeNull();
+    for (const starter of ROUTINE_STARTERS.filter((s) => s.key !== "foryou")) {
+      expect(starterAnswers(undefined, starter.key)?.goals.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("A person can save library products to come back to", () => {
+  const serum = { id: "lib1", name: "Glow Serum", brand: "Brand", type: "serum" };
+  const wash = { id: "lib2", name: "Gentle Wash", brand: "Brand", type: "cleanser" };
+
+  it("A person who bookmarks two products sees the newest first, and neither joins a routine", () => {
+    const state = toggleSaved(toggleSaved(emptyState, serum), wash);
+    expect(savedOf(state).map((p) => p.name)).toEqual(["Gentle Wash", "Glow Serum"]);
+    expect(isSaved(state, "lib1")).toBe(true);
+    expect(state.products).toHaveLength(0);
+  });
+
+  it("A person who taps the bookmark again removes the product from their saved list", () => {
+    const state = toggleSaved(toggleSaved(emptyState, serum), serum);
+    expect(savedOf(state)).toEqual([]);
+    expect(isSaved(state, "lib1")).toBe(false);
+  });
+});
+
+describe("A person can rate and review the products on their shelf", () => {
+  const now = new Date("2026-12-22T10:00:00.000Z");
+  const shelf = add(emptyState, "p1", "Gentle Wash", "cleanser", true, true);
+
+  it("A person who gives a product 4 stars and a note sees that review on the product", () => {
+    const result = saveReview(shelf, { productId: "p1", stars: 4, note: "  No tightness after two weeks.  " }, now);
+    if (!result.ok) throw new Error(result.error);
+    expect(reviewFor(result.state, "p1")).toMatchObject({ stars: 4, note: "No tightness after two weeks." });
+    expect(reviewsOf(result.state)).toHaveLength(1);
+  });
+
+  it("A person can't save a review without choosing a star rating", () => {
+    expect(saveReview(shelf, { productId: "p1", stars: 0, note: "Nice" }, now)).toEqual({ ok: false, error: "Choose a star rating first." });
+    expect(saveReview(shelf, { productId: "p1", stars: 6, note: "" }, now).ok).toBe(false);
+  });
+
+  it("A person who reviews the same product again replaces their earlier rating", () => {
+    const first = saveReview(shelf, { productId: "p1", stars: 2, note: "" }, now);
+    if (!first.ok) throw new Error(first.error);
+    const second = saveReview(first.state, { productId: "p1", stars: 5, note: "" }, new Date("2026-12-23T10:00:00.000Z"));
+    if (!second.ok) throw new Error(second.error);
+    expect(reviewsOf(second.state).map((r) => r.stars)).toEqual([5]);
+  });
+
+  it("A person can't review a product that isn't on their shelf, and a removed review or product no longer counts", () => {
+    expect(saveReview(shelf, { productId: "missing", stars: 3, note: "" }, now).ok).toBe(false);
+    const saved = saveReview(shelf, { productId: "p1", stars: 3, note: "" }, now);
+    if (!saved.ok) throw new Error(saved.error);
+    expect(reviewsOf(deleteReview(saved.state, "p1"))).toEqual([]);
+    expect(reviewsOf(deleteProduct(saved.state, "p1"))).toEqual([]);
+  });
+});
+
+describe("A person can compare two checked products side by side", () => {
+  const check = (id: string, at: string, productName: string, ingredients: ProductCheck["ingredients"]): ProductCheck => ({
+    id,
+    at,
+    productName,
+    brand: "Brand",
+    summary: "",
+    ingredients,
+    source: "barcode",
+  });
+  const none = (name: string) => ({ name, flag: "none" as const, reason: "" });
+  const high = (name: string) => ({ name, flag: "high" as const, reason: "Fragrance" });
+  const cream = check("c1", "2026-12-20T10:00:00.000Z", "Rich Cream", [none("Aqua"), none("Glycerin"), high("Parfum")]);
+  const gel = check("c2", "2026-12-21T10:00:00.000Z", "Light Gel", [none("AQUA"), none("Niacinamide")]);
+  const wash = check("c3", "2026-12-22T10:00:00.000Z", "Gentle Wash", [none("Aqua")]);
+
+  it("A person comparing a fragranced cream with a plain gel sees the gel has fewer ingredients to look at, and what each shares", () => {
+    const diff = compareChecks(cream, gel);
+    expect(diff).toMatchObject({ flaggedA: 1, flaggedB: 0, fewer: "b" });
+    expect(diff.shared).toEqual(["Aqua"]);
+    expect(diff.onlyA).toEqual(["Glycerin", "Parfum"]);
+    expect(diff.onlyB).toEqual(["Niacinamide"]);
+  });
+
+  it("Two products with the same number of flagged ingredients are shown as equal", () => {
+    expect(compareChecks(gel, wash).fewer).toBe("same");
+  });
+
+  it("A person with one checked product has nothing to compare; with three, the two newest are compared until they choose a pair", () => {
+    expect(comparedChecks(saveProductCheck(emptyState, cream))).toBeNull();
+    const state = [cream, gel, wash].reduce(saveProductCheck, emptyState);
+    expect(comparedChecks(state)?.map((c) => c.productName)).toEqual(["Gentle Wash", "Light Gel"]);
+    expect(comparedChecks(setCompared(state, "c2", "c1"))?.map((c) => c.productName)).toEqual(["Light Gel", "Rich Cream"]);
   });
 });

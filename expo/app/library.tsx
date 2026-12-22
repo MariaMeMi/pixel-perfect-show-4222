@@ -1,26 +1,18 @@
 import { router } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LibraryRow } from "@/components/LibraryRow";
 import { Input } from "@/components/ui/Input";
 import { searchLibraryProducts, type SearchLibraryProductsOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { BackendUnavailableError } from "@/lib/lovable-api";
-import { addFromLibrary, deleteProduct, isOnShelf, libraryProductId, PRODUCT_TYPES, type ProductType, TYPE_LABEL } from "@/lib/skin";
-import { useStore } from "@/lib/store";
-import { symbolProps } from "@/lib/symbols";
-import { hairline, radius, space, useThemeColors } from "@/lib/theme";
+import { radius, space, useThemeColors } from "@/lib/theme";
 
 type Item = SearchLibraryProductsOutput["products"][number];
 
-// A kind this version of the app does not know yet is still listed, under a neutral label.
-const typeLabel = (type: string) =>
-  (PRODUCT_TYPES as readonly string[]).includes(type) ? TYPE_LABEL[type as ProductType] : "Other";
-
 export default function LibraryScreen() {
-  const { state, update } = useStore();
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
@@ -75,9 +67,6 @@ export default function LibraryScreen() {
       .finally(() => setLoadingMore(false));
   };
 
-  const toggle = (item: Item) =>
-    update((s) => (isOnShelf(s, item.id) ? deleteProduct(s, libraryProductId(item.id)) : addFromLibrary(s, item)));
-
   const header = (
     <View style={[readable, { paddingBottom: space.inset }]}>
       <Pressable accessibilityRole="button" onPress={() => router.back()} className="min-h-[44px] min-w-[44px] justify-center self-start active:opacity-60">
@@ -87,7 +76,7 @@ export default function LibraryScreen() {
         Product library
       </Text>
       <Text className="text-[15px] text-muted-foreground" style={{ lineHeight: 20, marginTop: space.inline }}>
-        From Rose AI. Tap a product to put it on your shelf.
+        From Rose AI. Tap a product to put it on your shelf, or the bookmark to save it for later.
       </Text>
       <Input
         value={text}
@@ -156,59 +145,9 @@ export default function LibraryScreen() {
           paddingTop: Platform.OS === "ios" ? space.inset : insets.top + space.stack,
           paddingBottom: insets.bottom + space.group,
         }}
-        renderItem={({ item, index }) => {
-          const added = isOnShelf(state, item.id);
-          const first = index === 0;
-          const last = index === items.length - 1;
-          return (
-            <View style={readable}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: added }}
-                accessibilityLabel={`${item.name}, ${item.brand}, ${typeLabel(item.type)}, ${added ? "on your shelf" : "add to shelf"}`}
-                onPress={() => toggle(item)}
-                className="bg-card active:bg-secondary"
-                style={[
-                  { minHeight: 68, paddingHorizontal: space.inset },
-                  first ? { borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card } : null,
-                  last ? { borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card } : null,
-                ]}
-              >
-                <View
-                  style={{
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: space.item,
-                    paddingVertical: space.item,
-                    borderTopWidth: first ? 0 : hairline,
-                    borderColor: c.border,
-                  }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text className="text-[13px] font-semibold text-muted-foreground" style={{ letterSpacing: 0.6 }}>
-                      {typeLabel(item.type).toUpperCase()}
-                      {item.brand ? `  ·  ${item.brand}` : ""}
-                    </Text>
-                    <Text className="text-[17px] font-bold text-foreground" style={{ lineHeight: 22 }}>
-                      {item.name}
-                    </Text>
-                    {item.checked ? null : (
-                      <Text className="text-[13px] text-muted-foreground" style={{ lineHeight: 18 }}>
-                        Details not checked yet
-                      </Text>
-                    )}
-                  </View>
-                  <SymbolView
-                    {...symbolProps(added ? "checkmark.circle.fill" : "plus.circle")}
-                    size={26}
-                    tintColor={added ? c.primary : c.mutedForeground}
-                  />
-                </View>
-              </Pressable>
-            </View>
-          );
-        }}
+        renderItem={({ item, index }) => (
+          <LibraryRow item={item} first={index === 0} last={index === items.length - 1} unchecked={!item.checked} />
+        )}
       />
     </KeyboardAvoidingView>
   );

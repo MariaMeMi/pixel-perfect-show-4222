@@ -142,6 +142,12 @@ export interface SkinState {
   scanConsent?: string;
   /** Product ingredient checks, newest first. Absent until the first one. */
   productChecks?: ProductCheck[];
+  /** Library products bookmarked to come back to, newest first. */
+  saved?: LibraryItem[];
+  /** The person's own ratings of products on their shelf. */
+  reviews?: ProductReview[];
+  /** The two product checks last compared, by id. */
+  compared?: { a: string; b: string };
 }
 
 export const emptyState: SkinState = { products: [], done: {}, checkins: [], sample: false };
@@ -307,6 +313,7 @@ export function clearExamples(state: SkinState): SkinState {
     ...(state.scans ? { scans: state.scans } : {}),
     ...(state.scanConsent ? { scanConsent: state.scanConsent } : {}),
     ...(state.productChecks ? { productChecks: state.productChecks } : {}),
+    ...(state.saved ? { saved: state.saved } : {}),
   };
 }
 
@@ -451,4 +458,127 @@ export function applyRoutine(state: SkinState, routine: { morning: readonly Libr
 
 export function deleteProduct(state: SkinState, id: string): SkinState {
   return { ...state, products: state.products.filter((p) => p.id !== id) };
+}
+
+/** Library products the person bookmarked, newest first. */
+export function savedOf(state: SkinState): LibraryItem[] {
+  return state.saved ?? [];
+}
+
+export function isSaved(state: SkinState, libraryId: string): boolean {
+  return savedOf(state).some((p) => p.id === libraryId);
+}
+
+/** Bookmarks a library product, or removes the bookmark. Saving does not put it in a routine. */
+export function toggleSaved(state: SkinState, item: LibraryItem): SkinState {
+  const others = savedOf(state).filter((p) => p.id !== item.id);
+  const saved = isSaved(state, item.id) ? others : [{ id: item.id, name: item.name, brand: item.brand, type: item.type }, ...others];
+  return { ...state, saved };
+}
+
+/** The person's own rating of a product on their shelf. */
+export interface ProductReview {
+  productId: string;
+  /** 1 (didn't work) to 5 (love it). */
+  stars: number;
+  note: string;
+  /** When it was last changed, as an ISO date and time. */
+  at: string;
+}
+
+export const STAR_LABEL = ["Not rated", "Didn't work for me", "Not great", "Okay", "Good", "Love it"] as const;
+
+const MAX_REVIEW_NOTE = 500;
+
+/** Reviews of products still on the shelf, newest first. */
+export function reviewsOf(state: SkinState): ProductReview[] {
+  return (state.reviews ?? []).filter((r) => state.products.some((p) => p.id === r.productId)).sort((a, b) => (a.at < b.at ? 1 : -1));
+}
+
+export function reviewFor(state: SkinState, productId: string): ProductReview | undefined {
+  return reviewsOf(state).find((r) => r.productId === productId);
+}
+
+/** Saves a rating of 1 to 5 stars, with an optional note, for a product on the shelf; a second review replaces the first. */
+export function saveReview(state: SkinState, input: { productId: string; stars: number; note: string }, now: Date): SaveResult<ProductReview> {
+  if (!state.products.some((p) => p.id === input.productId)) return { ok: false, error: "Add the product to your shelf first." };
+  if (!Number.isInteger(input.stars) || input.stars < 1 || input.stars > 5) return { ok: false, error: "Choose a star rating first." };
+  const review: ProductReview = {
+    productId: input.productId,
+    stars: input.stars,
+    note: input.note.trim().slice(0, MAX_REVIEW_NOTE),
+    at: now.toISOString(),
+  };
+  const reviews = [review, ...(state.reviews ?? []).filter((r) => r.productId !== input.productId)];
+  return { ok: true, state: { ...state, reviews }, value: review };
+}
+
+export function deleteReview(state: SkinState, productId: string): SkinState {
+  return { ...state, reviews: (state.reviews ?? []).filter((r) => r.productId !== productId) };
+}
+
+/** Two checked products side by side. */
+export interface Comparison {
+  flaggedA: number;
+  flaggedB: number;
+  /** Which product has fewer ingredients to look at. */
+  fewer: "a" | "b" | "same";
+  /** Ingredient names, as the first product's label writes them. */
+  shared: string[];
+  onlyA: string[];
+  onlyB: string[];
+}
+
+const ingredientKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
+
+/** Compares two product checks: flagged ingredients in each, what both contain and what only one does. */
+export function compareChecks(a: ProductCheck, b: ProductCheck): Comparison {
+  const inA = new Set(a.ingredients.map((i) => ingredientKey(i.name)));
+  const inB = new Set(b.ingredients.map((i) => ingredientKey(i.name)));
+  const flaggedA = a.ingredients.filter((i) => i.flag !== "none").length;
+  const flaggedB = b.ingredients.filter((i) => i.flag !== "none").length;
+  return {
+    flaggedA,
+    flaggedB,
+    fewer: flaggedA === flaggedB ? "same" : flaggedA < flaggedB ? "a" : "b",
+    shared: a.ingredients.filter((i) => inB.has(ingredientKey(i.name))).map((i) => i.name),
+    onlyA: a.ingredients.filter((i) => !inB.has(ingredientKey(i.name))).map((i) => i.name),
+    onlyB: b.ingredients.filter((i) => !inA.has(ingredientKey(i.name))).map((i) => i.name),
+  };
+}
+
+/** Remembers the pair being compared. */
+export function setCompared(state: SkinState, a: string, b: string): SkinState {
+  return { ...state, compared: { a, b } };
+}
+
+/** The pair to compare: the one last chosen while both checks still exist, else the two newest checks; null with fewer than two. */
+export function comparedChecks(state: SkinState): [ProductCheck, ProductCheck] | null {
+  const checks = productChecksOf(state);
+  const a = checks.find((c) => c.id === state.compared?.a);
+  const b = checks.find((c) => c.id === state.compared?.b);
+  if (a && b && a.id !== b.id) return [a, b];
+  const [first, second] = checks;
+  return first && second ? [first, second] : null;
+}
+
+/** Ready-made routines by goal. "foryou" follows the person's own quiz answers. */
+export const ROUTINE_STARTERS: readonly { key: string; title: string; who: string; blurb: string; goals: readonly Goal[] }[] = [
+  { key: "foryou", title: "Picked for you", who: "From your skin quiz", blurb: "A routine built around your own skin type, goals and budget.", goals: [] },
+  { key: "clear", title: "Clear and balance", who: "Breakout-prone skin", blurb: "Light steps that keep skin clean without weighing it down.", goals: ["breakouts"] },
+  { key: "firm", title: "Firm and restore", who: "Mature skin", blurb: "A firming serum at night, with moisture and sunscreen by day.", goals: ["firmness"] },
+  { key: "bright", title: "Glow and even tone", who: "Dull or uneven skin", blurb: "An antioxidant serum each morning under your sunscreen.", goals: ["glow", "evenTone"] },
+  { key: "calm", title: "Calm and soothe", who: "Easily upset skin", blurb: "Gentle, soothing steps that look after your skin's barrier.", goals: ["calm"] },
+  { key: "hydrate", title: "Deep hydration", who: "Dry or tight skin", blurb: "Moisture-first steps for skin that drinks everything up.", goals: ["hydration"] },
+];
+
+/**
+ * The answers a starter's routine is built from. A goal starter works without the quiz (normal skin, no set budget);
+ * "Picked for you" needs the quiz, so it is null without one, as is a starter this version does not know.
+ */
+export function starterAnswers(profile: SkinProfile | undefined, key: string): SkinProfile | null {
+  const starter = ROUTINE_STARTERS.find((s) => s.key === key);
+  if (!starter) return null;
+  if (starter.key === "foryou") return profile ?? null;
+  return { skinType: profile?.skinType ?? "normal", goals: [...starter.goals], budget: profile?.budget ?? "any" };
 }

@@ -36,6 +36,13 @@ const ART = { am: require("../../assets/bottle-am.jpg"), pm: require("../../asse
 const NAME = { am: "Morning", pm: "Evening" } as const;
 const GREETING = { am: "Good morning, Beauty", pm: "Good evening, Beauty" } as const;
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+const SHORTCUTS = [
+  { label: "Find\nproducts", says: "Find products", icon: "magnifyingglass", android: "search", href: "/library" },
+  { label: "Scan\nbarcode", says: "Scan barcode", icon: "barcode.viewfinder", android: "barcode_scanner", href: "/product-check" },
+  { label: "Compare\nproducts", says: "Compare products", icon: "scalemass", android: "balance", href: "/compare" },
+  { label: "Routine\nstarters", says: "Routine starters", icon: "sparkles", android: "auto_awesome", href: "/starters" },
+  { label: "Review\nproducts", says: "Review products", icon: "star", android: "star", href: "/reviews" },
+] as const;
 
 export default function TodayScreen() {
   const { state, update, period, setPeriod } = useStore();
@@ -100,6 +107,31 @@ export default function TodayScreen() {
               {GREETING[period]}
             </Text>
           </View>
+        </View>
+
+        <View style={[readable, { paddingTop: space.inset }]}>
+          <Text style={{ color: c.ink, fontSize: 22, lineHeight: 28, fontWeight: "700", paddingHorizontal: space.margin }}>
+            What do you want to do today?
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.item, paddingTop: space.item }}
+          >
+            {SHORTCUTS.map((shortcut) => (
+              <Pressable
+                key={shortcut.href}
+                accessibilityRole="button"
+                accessibilityLabel={shortcut.says}
+                onPress={() => router.push(shortcut.href)}
+                className="active:opacity-70"
+                style={[styles.shortcut, { backgroundColor: c.fill }]}
+              >
+                <SymbolView {...symbolProps(shortcut.icon, { android: shortcut.android })} size={26} tintColor={c.ink} />
+                <Text style={{ color: c.ink, fontSize: 17, lineHeight: 22, fontWeight: "700" }}>{shortcut.label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
         </View>
 
         <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset }]}>
@@ -336,6 +368,7 @@ function DayMark({ date, status, isToday, c }: { date: Date; status: "full" | "p
 
 const styles = StyleSheet.create({
   account: { position: "absolute", right: space.inset, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  shortcut: { width: 132, minHeight: 116, borderRadius: 24, padding: space.inset, justifyContent: "space-between", gap: space.item },
   score: { flexDirection: "row", alignItems: "center", gap: space.inset, minHeight: 72, borderRadius: 24, paddingHorizontal: space.inset, paddingVertical: space.item },
   artFade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 72 },
   switch: { flexDirection: "row", borderRadius: 26, padding: 4 },

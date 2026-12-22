@@ -8,7 +8,7 @@ import { space, useThemeColors } from "@/lib/theme";
 const SECTIONS = [
   {
     title: "What stays on this phone",
-    body: "Your routines, products, check-ins, notes, check-in photos, skin quiz answers and scan results are kept on this phone only. Removing the app removes them.",
+    body: "Your routines, products, saved products, reviews, check-ins, notes, check-in photos, skin quiz answers and scan results are kept on this phone only. Removing the app removes them.",
   },
   {
     title: "Your account",

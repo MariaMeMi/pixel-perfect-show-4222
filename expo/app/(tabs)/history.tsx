@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { SegmentedControl } from "@/components/native";
@@ -21,6 +21,10 @@ export default function HistoryScreen() {
   const [section, setSection] = useState<Section>(
     params.show === "products" ? "products" : params.show === "skin" ? "skin" : "scans",
   );
+  // Opened again from another screen with a section named, History shows that section.
+  useEffect(() => {
+    if (params.show === "products" || params.show === "skin" || params.show === "scans") setSection(params.show);
+  }, [params.show]);
 
   const top = (
     <View style={[readable, { paddingHorizontal: space.margin, paddingTop: space.inset, gap: space.inset }]}>

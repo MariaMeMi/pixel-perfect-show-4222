@@ -106,6 +106,11 @@ export default function RootLayout() {
                       <Stack.Screen name="product-check" options={{ presentation: "modal" }} />
                       <Stack.Screen name="build-routine" options={{ presentation: "modal" }} />
                       <Stack.Screen name="product-result" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="starters" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="saved" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="reviews" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="review" options={{ presentation: "modal" }} />
+                      <Stack.Screen name="compare" options={{ presentation: "modal" }} />
                       <Stack.Screen name="sign-in" options={{ presentation: "modal" }} />
                       <Stack.Screen name="account" options={{ presentation: "modal" }} />
                       <Stack.Screen name="privacy" options={{ presentation: "modal" }} />
