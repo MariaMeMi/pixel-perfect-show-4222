@@ -12,6 +12,7 @@ slides=[
  (3,LAV,"Will it suit<br>your skin?","Scan a barcode to see the ingredients worth a look",["barcode scan","ingredient photo"],(20,153,410,301),28,None),
  (4,TEAL,"Watch your<br>skin change","Every scan, check-in and product in one place",["scans","check-ins","products"],(8,120,422,262),24,"#f4f2ed"),
  (5,ROSE,"Compare two<br>products","See what they share and where they differ",["side by side","ingredient by ingredient"],(16,110,414,306),26,"#ffffff"),
+ (7,TEAL,"Check in<br>every day","Rate how your skin feels and note what changed",["30 seconds","skin diary","private"],(12,130,320,220),24,"#f4f2ed"),
  (6,LAV,"A routine<br>for your goal","Pick a starter, get morning and evening steps",["hydrate","calm","glow","firm"],(20,158,410,292),28,None),
 ]
 def b64(p): return base64.b64encode(open(p,'rb').read()).decode()
@@ -52,8 +53,8 @@ async def main():
             await pg.screenshot(path=f'/tmp/shots/new-{s[0]}.png')
         await br.close()
 asyncio.run(main())
-ims=[Image.open(f'/tmp/shots/new-{n}.png').convert('RGB') for n in range(1,7)]
+ims=[Image.open(f'/tmp/shots/new-{n}.png').convert('RGB') for n in range(1,8)]
 for n,i in enumerate(ims,1): print(n,i.size)
-sh=Image.new('RGB',(6*440,932),'black')
+sh=Image.new('RGB',(7*440,932),'black')
 for j,i in enumerate(ims): sh.paste(i.resize((430,932)),(j*440,0))
 sh.save('/tmp/shots/sheet.png')
