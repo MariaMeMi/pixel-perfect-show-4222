@@ -30,6 +30,7 @@ import { Route as ResultsRouteImport } from './routes/results'
 import { Route as RoutineRouteImport } from './routes/routine'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SiteRouteImport } from './routes/site'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedClinicianRouteRouteImport } from './routes/_authenticated/clinician/route'
 import { Route as ApiAnalyzeRouteImport } from './routes/api/analyze'
@@ -172,6 +173,11 @@ const ScanRoute = ScanRouteImport.update({
 const SiteRoute = SiteRouteImport.update({
   id: '/site',
   path: '/site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -407,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/routine': typeof RoutineRoute
   '/scan': typeof ScanRoute
   '/site': typeof SiteRoute
+  '/support': typeof SupportRoute
   '/welcome': typeof WelcomeRoute
   '/clinician': typeof AuthenticatedClinicianRouteRouteWithChildren
   '/api/analyze': typeof ApiAnalyzeRoute
@@ -468,6 +475,7 @@ export interface FileRoutesByTo {
   '/routine': typeof RoutineRoute
   '/scan': typeof ScanRoute
   '/site': typeof SiteRoute
+  '/support': typeof SupportRoute
   '/welcome': typeof WelcomeRoute
   '/clinician': typeof AuthenticatedClinicianRouteRouteWithChildren
   '/api/analyze': typeof ApiAnalyzeRoute
@@ -531,6 +539,7 @@ export interface FileRoutesById {
   '/routine': typeof RoutineRoute
   '/scan': typeof ScanRoute
   '/site': typeof SiteRoute
+  '/support': typeof SupportRoute
   '/welcome': typeof WelcomeRoute
   '/_authenticated/clinician': typeof AuthenticatedClinicianRouteRouteWithChildren
   '/api/analyze': typeof ApiAnalyzeRoute
@@ -594,6 +603,7 @@ export interface FileRouteTypes {
     | '/routine'
     | '/scan'
     | '/site'
+    | '/support'
     | '/welcome'
     | '/clinician'
     | '/api/analyze'
@@ -655,6 +665,7 @@ export interface FileRouteTypes {
     | '/routine'
     | '/scan'
     | '/site'
+    | '/support'
     | '/welcome'
     | '/clinician'
     | '/api/analyze'
@@ -717,6 +728,7 @@ export interface FileRouteTypes {
     | '/routine'
     | '/scan'
     | '/site'
+    | '/support'
     | '/welcome'
     | '/_authenticated/clinician'
     | '/api/analyze'
@@ -780,6 +792,7 @@ export interface RootRouteChildren {
   RoutineRoute: typeof RoutineRoute
   ScanRoute: typeof ScanRoute
   SiteRoute: typeof SiteRoute
+  SupportRoute: typeof SupportRoute
   WelcomeRoute: typeof WelcomeRoute
   ApiAnalyzeRoute: typeof ApiAnalyzeRoute
   ApiBotoxRoute: typeof ApiBotoxRoute
@@ -957,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/site'
       fullPath: '/site'
       preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -1302,6 +1322,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoutineRoute: RoutineRoute,
   ScanRoute: ScanRoute,
   SiteRoute: SiteRoute,
+  SupportRoute: SupportRoute,
   WelcomeRoute: WelcomeRoute,
   ApiAnalyzeRoute: ApiAnalyzeRoute,
   ApiBotoxRoute: ApiBotoxRoute,

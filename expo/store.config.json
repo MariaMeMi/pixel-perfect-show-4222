@@ -20,10 +20,13 @@
           "glow",
           "hydration"
         ],
-        "promoText": "",
-        "privacyPolicyUrl": "https://xrosacea.com/privacy"
+        "promoText": "Scan your face for a skin score, check a product's ingredients by barcode, and get a morning and evening routine built around your skin goals.",
+        "privacyPolicyUrl": "https://xrosacea.com/privacy",
+        "supportUrl": "https://xrosacea.com/support",
+        "marketingUrl": "https://xrosacea.com/site"
       }
-    }
+    },
+    "copyright": "2027 Maria Mitina"
   },
   "play": {
     "info": {
