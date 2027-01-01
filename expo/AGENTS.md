@@ -16,3 +16,4 @@
 - Saved products, reviews and comparisons live in `lib/skin.ts` and stay on the phone; a library product is drawn everywhere by `components/LibraryRow.tsx` so the shelf and bookmark controls behave the same in every list.
 - Routine starters (`ROUTINE_STARTERS`, `starterAnswers` in `lib/skin.ts`) reuse `suggestRoutine` with the starter's goals, so a starter needs no server change and works without the quiz.
 - Compare works on product checks, not library rows, because only checks carry ingredient lists on the phone.
+- Store screenshots use the sample-data mode in `lib/sample-data.ts` (a link with `lovable-sample-data=1`, in memory only, never written), so they show made-up records and no real person's data.

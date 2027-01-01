@@ -7,6 +7,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { TabActionFab } from "@/components/tab-action";
 import { readable } from "@/lib/layout";
 import { GOAL_LABEL, productChecksOf, reviewsOf, savedOf, scansOf, SKIN_TYPE_LABEL } from "@/lib/skin";
+import { SAMPLE_EMAIL, sampleDataOn } from "@/lib/sample-data";
 import { useStore } from "@/lib/store";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -70,7 +71,7 @@ export default function YouScreen() {
     {
       title: "Account",
       rows: [
-        { label: session ? (session.user.email ?? "Account") : "Sign in or create an account", icon: "person.circle", onPress: open("/account") },
+        { label: sampleDataOn() ? SAMPLE_EMAIL : session ? (session.user.email ?? "Account") : "Sign in or create an account", icon: "person.circle", onPress: open("/account") },
         { label: "Your data", icon: "lock", android: "lock", onPress: open("/privacy") },
       ],
     },
