@@ -57,3 +57,4 @@
 - [x] RoseaSkin app icon (Jan 1 2027): Mary chose the teal-hair face with open eyes on pink; it reaches phones and the App Store with the next build.
 - [x] RoseaSkin App Store screenshots redesigned (Jan 1 2027) after comparing two competitors: headline, colour background, phone frame and a highlighted card on each; plain captures kept in expo/assets/app-store-plain.
 - [ ] RoseaSkin Pro (update 1.1, after the free version is approved): paid plan through Apple's purchase system; waits on Apple's approval of version 1.0, Mary's Paid Apps agreement in App Store Connect, and her confirmation of the proposed prices ($5.99/month, $29.99/year).
+- [x] RoseaSkin App Store keywords (Jan 2 2027): Mary's own list is on the App Store page and saved in the project (the first seven phrases; Apple allows 100 characters).
